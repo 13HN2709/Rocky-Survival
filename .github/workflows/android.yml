@@ -20,6 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v4
       - name: Install Android SDK
         run: sdkmanager "platforms;android-36.1" "build-tools;36.1.0"
       - uses: gradle/actions/setup-gradle@v4
@@ -34,6 +35,17 @@ jobs:
           "$RUNNER_TEMP/rocky-model-env/bin/python" scripts/model_smoke.py
       - name: Unit tests (image inputs, ranking, pack list math)
         run: gradle --no-daemon :app:testDebugUnitTest -ProckyBuildCode="$GITHUB_RUN_NUMBER"
+      - name: Verify unit test report
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          files = list(pathlib.Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          assert files, "Missing test reports"
+          roots = [ET.parse(f).getroot() for f in files]
+          counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
+          assert counts["tests"] >= 15 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          print("Verified unit test results:", counts)
+          PY
       - name: Compile signed development APK if repository keys are configured
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -72,6 +84,14 @@ jobs:
             echo "Unexpected INTERNET permission"; exit 1
           fi
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee dist/SIGNER.txt
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/rocky-survival-badging.txt"
+          grep -F "package: name='de.firetvstick2k2.rockysurvival' versionCode='$GITHUB_RUN_NUMBER' versionName='0.1.$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/rocky-survival-badging.txt"
+          grep -F "sdkVersion:'28'" "$RUNNER_TEMP/rocky-survival-badging.txt"
+          if [[ "$(basename "$apk")" == "Rocky-Survival.apk" ]]; then
+            if grep -Fq 'application-debuggable' "$RUNNER_TEMP/rocky-survival-badging.txt" || grep -Fq 'CN=Android Debug' dist/SIGNER.txt; then
+              echo "::error::Signed release candidate unexpectedly uses debug settings"; exit 1
+            fi
+          fi
           "$tools/zipalign" -c -P 16 -v 4 "$apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt && sha256sum --check SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
