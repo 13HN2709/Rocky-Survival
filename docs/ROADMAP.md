@@ -1,0 +1,20 @@
+# Roadmap Rocky Survival
+
+Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz und WLAN. Praktisches Werkzeug, keine Panikmache. Kein Größenlimit für Modell/Offline-Inhalte; sinnvolle Geräteleistung und Speicherprüfung dennoch wichtig.
+
+## Paket 1: Basis (auf Development vorbereitet)
+
+- [x] Native Android-Oberfläche mit Waldgrün (#101D17), Karten in tiefem Oliv, Sandtext (#EADCC0), Orange für Aktionen (#FFB46B), Warnrot nur für Sicherheit.
+- [x] Pflanzenmodell MobileNetV4-Hybrid-M lokal, Android ONNX Runtime, vorbereitete sichere Auswahl von Bild und Vollauflösung-Kamera via FileProvider; private temporäre Fotos nach Auswertung entfernen.
+- [x] Packlogik für 1–50 Personen, 1–60 Tage: Gruppe, Person, Person×Tag; keine medizinisch/nutritiv begründeten Verbrauchsmengen vorgegeben. Nutzer kann Basismengen, Bestand, gepackte Anzahl, eigene Einträge und Profile bearbeiten. Personen und Tage ändern nur Soll, nicht tatsächlich gepackten Bestand.
+- [x] Eigene Videos: interne dauerhafte Kopie, Titel frei editierbar, alphabetische Liste, Offline-Player und einzelne Löschbestätigung. Keine Originaldateien löschen/verschieben. Speicherreserve 64 MiB schützt vor Vollschreiben der Partition. App-Kopien gehen bei Deinstallation verloren; Export/Backup später.
+- [ ] Build/automatische Hostprüfung, Signatur und echtes Android-Gerät: Flugmodus direkt beim Erststart, Foto/Dateiauswahl, Modellinitialisierung, Resultate und Fehlermeldung. Daten bleiben bei Neustart. Video nach Originalverschiebung und bei zu wenig Speicher, Pause/Exit, Formatfehler, Umbenennen/Löschen prüfen. Packlisten bei geänderter Personenanzahl/Reisedauer, Rotation, Neustart, Profilwechsel prüfen.
+
+## Folgende Pakete (geplant, keine Platzhalter als fertig ausgeben)
+
+1. Pflanzenatlas: taxonomische Abdeckung Deutschland/Mitteleuropa mit fachlicher Quellen-/Lizenzprüfung; explizite Merkmale und Verwechslungspartner, wissenschaftliche und deutsche Namen, rechtmäßig weiterverteilbare Fotos mit Attribution. Offline-Suche. Modelle können nicht trainierte Pflanzen fälschlich zuordnen. Kein Verzehr-Ampelsystem aus KI.
+2. Tarp-Falt-/Aufbauweisen, Knoten, Ausrüstung, geeignete Einsatzszenarien; klare eigene Illustrationen oder rechtmäßig lizenzierte Bilder. Persönliche Videothek erweitert mit Ordnern, Suche, Export und Backup der Dateien.
+3. Mein Equipment: freier Inventarkatalog, Gewicht/Notiz/Kapazität, Packliste auf vorhandene Ausrüstung verknüpfen, optionale Vorschläge nach Aktivitäten. Gruppe/Tag und Personenbedarf trennen; Sicherheits-/Medikamentendosen niemals automatisch raten.
+4. Orientierung: Kompass (Sensorkalibrierung/Fehlerzustände), Karte/Offline-Bereiche, GPS nur optional und lokal, Positionsnotiz.
+5. Erste Hilfe, Trinkwasser und Notfallvorsorge: fachlich kuratierte Quellen wie DRK/DGUV, BBK und Behörden; Inhalte versionieren, Grenzen, Notruf und druck-/offline-lesbare Kurzanleitungen. Keine Selbstdiagnose und keine erfundenen Verfahren.
+6. Weitere Natur-/Campingthemen, lokale Suchfunktion, Lesezeichen, Offline-Updates als geprüfte neue APK. Keine Internetberechtigung für Basisedition.
