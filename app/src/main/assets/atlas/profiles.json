@@ -15,7 +15,8 @@
     "sources": [
       "https://floraweb.de/php/artenhome.php?suchnr=814",
       "https://www.bzfe.de/fileadmin/resources/eif/5582_eif_2015_03_04_gesamt.pdf#page=40"
-    ]
+    ],
+    "foodStatus": "PARTS"
   },
   {
     "scientific": "Plantago lanceolata L.",
@@ -33,7 +34,8 @@
     "sources": [
       "https://www.floraweb.de/php/artenhome.php?name-use-id=4320",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/wildkraeuterkueche-mit-dem-spitzwegerich"
-    ]
+    ],
+    "foodStatus": "PARTS"
   },
   {
     "scientific": "Urtica dioica L.",
@@ -52,7 +54,8 @@
       "https://www.floraweb.de/php/artenhome.php?name-use-id=13748",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/wildkraeuterkueche-mit-der-taubnessel",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/suppenkueche-im-fruehling"
-    ]
+    ],
+    "foodStatus": "PARTS"
   },
   {
     "scientific": "Trifolium pratense L.",
@@ -70,7 +73,8 @@
     "sources": [
       "https://www.floraweb.de/php/artenhome.php?suchnr=6057",
       "https://botanik-bochum.de/pflanzenbilder/Trifolium_pratense.htm"
-    ]
+    ],
+    "foodStatus": "UNKNOWN"
   },
   {
     "scientific": "Fagus sylvatica L.",
@@ -88,7 +92,8 @@
     "sources": [
       "https://www.floraweb.de/php/artenhome.php?suchnr=2357",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/bucheckern-sammeln-und-verarbeiten"
-    ]
+    ],
+    "foodStatus": "PREPARATION"
   },
   {
     "scientific": "Digitalis purpurea L.",
@@ -106,6 +111,23 @@
     "sources": [
       "https://www.floraweb.de/php/artenhome.php?suchnr=1964",
       "https://www.bfr.bund.de/bfr-giftgarten/roter-fingerhut/"
+    ],
+    "foodStatus": "TOXIC"
+  },
+  {
+    "scientific": "Hedera helix L.",
+    "name": "Gewöhnlicher Efeu · Efeu",
+    "genus": "Hedera",
+    "family": "Araliaceae",
+    "foodStatus": "TOXIC",
+    "traits": "Immergrüne Kletterpflanze mit Haftwurzeln. Junge Triebe haben meist gelappte Blätter; blühende Triebe können ungelappte, spitz zulaufende Blätter tragen.",
+    "habitat": "Wälder, Gehölze und Mauern; Blüte im Herbst, dunkle Früchte im Winter und Frühjahr.",
+    "compare": "Andere Efeu-Arten besitzen teilweise sehr ähnliche Blätter. Die Art nicht allein anhand der Blattform bestimmen.",
+    "use": "GIFTIG: Das BfR nennt Blätter und Beeren als giftig. Nicht verzehren oder eine eigene Arznei daraus herstellen. Bei Verdacht auf Einnahme Giftnotruf oder ärztlichen Rat einholen, bei schweren Symptomen 112.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?suchnr=2760",
+      "https://www.bfr.bund.de/cm/350/risiko-pflanze-einschaetzung-und-hinweise.pdf#page=23",
+      "https://powo.science.kew.org/taxon/90723-1"
     ]
   }
 ]

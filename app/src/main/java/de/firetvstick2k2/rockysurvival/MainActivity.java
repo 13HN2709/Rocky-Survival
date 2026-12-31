@@ -40,18 +40,21 @@ public final class MainActivity extends Activity {
     private static final int BG=0xff101d17, PANEL=0xff23362a, OLIVE=0xff4a603d, SAND=0xffeadcc0,
             MUTED=0xffbdc8b3, ORANGE=0xffffb46b, RED=0xffffb4a8, WARNING=0xff3d2422;
     private static final int PICK_PHOTO=4101, CAMERA=4102, PICK_VIDEO=4103;
-    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", PLAYER="player", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide";
+    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private PackingStore packing;
     private VideoStore videos;
     private PlantRecognitionSettings recognition;
     private PlantRecognitionMode resultMode=PlantRecognitionMode.OFFLINE_TEACHER;
     private PlantAtlas atlas;
+    private PlantArticleStore articleStore;
+    private OnlinePlantArticle.Article article;
+    private String articleStatus="";
+    private boolean articleBusy;
+    private long articleGeneration;
     private PlantEngine.Suggestion selectedPlant;
     private String profileBack=ATLAS, atlasQuery="";
     private File pendingConsentFile;
-    private VideoStore.Entry selectedVideo;
-    private android.widget.VideoView playing;
     private boolean importingVideo=false;
     private PackingStore.Plan plan;
     private LinearLayout body;
@@ -65,13 +68,13 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        packing=new PackingStore(this);videos=new VideoStore(this);recognition=new PlantRecognitionSettings(this);atlas=new PlantAtlas(this);
+        packing=new PackingStore(this);videos=new VideoStore(this);recognition=new PlantRecognitionSettings(this);atlas=new PlantAtlas(this);articleStore=new PlantArticleStore(this);
         plan=packing.load(packing.selected());
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         if(state!=null){
-            page=state.getString("page",HOME);if(PLAYER.equals(page))page=VIDEOS;if(PROFILE.equals(page))page=ATLAS;if("settings".equals(page))page=SETTINGS;
+            page=state.getString("page",HOME);if("player".equals(page))page=VIDEOS;if(PROFILE.equals(page))page=ATLAS;if("settings".equals(page))page=SETTINGS;
             String savedPhotoMode=state.getString("photoMode");
             if(savedPhotoMode!=null){photoModeAtSelection=PlantRecognitionMode.fromSaved(savedPhotoMode);photoDirectAtSelection=state.getBoolean("photoDirect",false);}
             String path=state.getString("cameraFile");
@@ -92,13 +95,9 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy(){
         if(pendingConsentFile!=null){pendingConsentFile.delete();pendingConsentFile=null;}
-        stopPlayer();worker.shutdownNow();super.onDestroy();
-    }
-    @Override protected void onPause(){
-        if(playing!=null&&playing.isPlaying())playing.pause();super.onPause();
+        worker.shutdownNow();super.onDestroy();
     }
     @Override public void onBackPressed(){
-        if(PLAYER.equals(page)){open(VIDEOS);return;}
         if(PROFILE.equals(page)){open(profileBack);return;}
         if(RECOGNITION.equals(page)){open(SETTINGS);return;}
         if(!HOME.equals(page)){open(HOME);}else super.onBackPressed();
@@ -143,7 +142,6 @@ public final class MainActivity extends Activity {
     }
     private void open(String dest){page=dest;render();}
     private void render(){
-        stopPlayer();
         LinearLayout base=column();base.setBackgroundColor(BG);
         base.setPadding(dp(17),0,dp(17),0);
         base.setOnApplyWindowInsetsListener((v,insets)->{
@@ -161,7 +159,7 @@ public final class MainActivity extends Activity {
         LinearLayout title=column();title.setPadding(dp(8),0,dp(8),0);
         title.addView(text("ROCKY SURVIVAL",21,SAND,true));title.addView(text("OUTDOOR  ·  TAG X",12,MUTED,true));
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        boolean onlinePage=(PLANT.equals(page)||RECOGNITION.equals(page))&&recognition.mode().isOnline();
+        boolean onlinePage=((PLANT.equals(page)||RECOGNITION.equals(page))&&recognition.mode().isOnline())||(PROFILE.equals(page)&&articleBusy);
         TextView badge=text(onlinePage?"ONLINE":"OFFLINE",12,ORANGE,true);badge.setPadding(dp(8),dp(7),dp(8),dp(7));badge.setBackground(shape(PANEL,OLIVE,10));
         header.addView(badge);base.addView(header);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
@@ -179,7 +177,6 @@ public final class MainActivity extends Activity {
             case EQUIPMENT -> equipment();
             case ABOUT -> about();
             case VIDEOS -> ownVideos();
-            case PLAYER -> videoPlayer();
             default -> home();
         }
     }
@@ -225,7 +222,7 @@ public final class MainActivity extends Activity {
     }
     private void atlasPage(){
         body.addView(text("Pflanzenatlas",26,SAND,true));space(body,8);
-        paragraph(body,"Unabhängige Nachschlageinformationen. Sechs illustrierte Steckbriefe zum Start, viele weitere deutsche Namen und historische Rote-Liste-Daten. Keine Freigabe zum Verzehr.",16,MUTED);
+        paragraph(body,"Deutsches Pflanzenlexikon: sieben lokale Steckbriefe (sechs mit Bild), viele weitere Namen und historische Rote-Liste-Daten. Deutsche Online-Infos lassen sich offline speichern. Keine Verzehrfreigabe.",16,MUTED);
         space(body,10);EditText query=input(atlasQuery,false,120);query.setHint("Deutscher oder wissenschaftlicher Name");body.addView(query);
         wideButton(body,"Suchen",()->{atlasQuery=query.getText().toString();render();},true);
         if(!atlasQuery.isEmpty())wideButton(body,"Steckbriefe anzeigen",()->{atlasQuery="";render();},false);
@@ -233,12 +230,12 @@ public final class MainActivity extends Activity {
         if(entries.isEmpty())paragraph(body,"Keine passenden lokalen Namen gefunden.",16,MUTED);
         for(PlantAtlas.Name n:entries){
             LinearLayout c=card(body);c.addView(text(n.german(),20,SAND,true));paragraph(c,n.scientific(),14,MUTED);
-            wideButton(c,atlas.profile(n.scientific())==null?"Namenseintrag ansehen":"Steckbrief ansehen",()->showProfile(new PlantEngine.Suggestion(n.scientific(),"","",0,n.german()),ATLAS),false);
+            wideButton(c,atlas.profile(n.scientific())!=null?"Steckbrief ansehen":articleStore.read(n.scientific())!=null?"Offline-Infos ansehen":"Pflanzeninfos ansehen",()->showProfile(new PlantEngine.Suggestion(n.scientific(),"","",0,n.german()),ATLAS),false);
         }
         if(entries.size()==60)paragraph(body,"Bis zu 60 Treffer gezeigt. Suche weiter eingrenzen.",14,MUTED);
     }
     private void showProfile(PlantEngine.Suggestion s,String back){
-        selectedPlant=s;profileBack=back;open(PROFILE);
+        selectedPlant=s;profileBack=back;articleGeneration++;articleBusy=false;articleStatus="";article=articleStore.read(s.species());open(PROFILE);
     }
     private void externalSource(String url){
         try{
@@ -256,10 +253,23 @@ public final class MainActivity extends Activity {
         space(body,8);
         warning(body,"Nachschlagewerk – nicht der Beweis, dass dein Foto diese Art zeigt. Unbekannte Pflanzen nicht essen oder als Heilmittel verwenden.");
         org.json.JSONObject detail=atlas.profile(s.species());
+        String food=detail==null?"UNKNOWN":detail.optString("foodStatus","UNKNOWN");
+        if("TOXIC".equals(food))warning(body,"Artinfo: GIFTIG. Nicht verzehren.");
+        else{
+            LinearLayout status=card(body);
+            status.addView(text("Essbarkeit · Artinformation",19,SAND,true));space(status,5);
+            paragraph(status,switch(food){
+                case "PARTS" -> "Bestimmte Pflanzenteile werden traditionell als Lebensmittel verwendet. Nur bei fachlich bestätigter Art und geeigneter Verarbeitung.";
+                case "PREPARATION" -> "Nur mit geeigneter Verarbeitung. Rohe Teile können schädlich sein; siehe Nutzung und Vorsicht.";
+                default -> "Unbekannt: keine geprüfte Angabe verfügbar. Nicht als essbar einstufen.";
+            },15,MUTED);
+        }
         if(detail!=null){
-            addAssetPhoto(body,"atlas/"+detail.optString("image"),"Referenzbild: "+de);
-            paragraph(body,"Referenzfoto: "+detail.optString("credit"),13,MUTED);
-            wideButton(body,"Bildquelle / Lizenz (online)",()->externalSource(detail.optString("imageUrl")),false);
+            if(!detail.optString("image").isEmpty()){
+                addAssetPhoto(body,"atlas/"+detail.optString("image"),"Referenzbild: "+de);
+                paragraph(body,"Referenzfoto: "+detail.optString("credit"),13,MUTED);
+                wideButton(body,"Bildquelle / Lizenz (online)",()->externalSource(detail.optString("imageUrl")),false);
+            }
             paragraph(body,"Gattung: "+detail.optString("genus")+" · Familie: "+detail.optString("family"),15,MUTED);
             for(String[] field:new String[][]{{"Erkennungsmerkmale","traits"},{"Standort und Jahreszeit","habitat"},{"Ähnliche Arten","compare"},{"Nutzung und Vorsicht","use"}}){
                 LinearLayout panel=card(body);panel.addView(text(field[0],19,SAND,true));space(panel,6);
@@ -273,19 +283,67 @@ public final class MainActivity extends Activity {
             }
         }else{
             if(!s.genus().trim().isEmpty()||!s.family().trim().isEmpty())paragraph(body,"Gattung: "+s.genus()+" · Familie: "+s.family(),15,MUTED);
-            paragraph(body,"Für diese Art ist noch kein ausführlicher lokaler Steckbrief vorhanden.",16,MUTED);
+            paragraph(body,"Für diese Art ist noch kein ausführlicher fachlich zusammengestellter Steckbrief vorhanden.",16,MUTED);
             if("Digitalis".equals(s.genus()))warning(body,"Fingerhut-Vorschlag: nicht verzehren. Der Rote Fingerhut ist giftig (BfR).");
         }
+        articlePanel(s.species());
         PlantAtlas.Name n=atlas.lookup(s.species());
         if(n!=null){
             LinearLayout panel=card(body);cardTitle(panel,"Deutsche Namensdaten",atlas.sourceLabel(s.species(),s.commonName()));
             paragraph(panel,"Bezeichnung in der Liste: "+n.german(),16,MUTED);
             String red=PlantAtlas.redListLabel(n.redList());
             if(!red.trim().isEmpty())paragraph(panel,"Rote Liste Deutschland, Stand 2018: "+red+". Historische Gefährdungseinstufung, kein Nachweis eines aktuellen gesetzlichen Schutzstatus.",15,MUTED);
-            wideButton(panel,"Datensatz / Lizenz (online)",()->externalSource(n.source().equals("DE2018")?"https://doi.org/10.15468/dntyqe":"https://doi.org/10.48580/d45hp"),false);
+            wideButton(panel,"Namensquelle / Lizenz (online)",()->externalSource(n.source().equals("DE2018")?"https://doi.org/10.15468/dntyqe":"https://doi.org/10.48580/d45hp"),false);
         }
-        wideButton(body,"FloraWeb öffnen (online)",()->externalSource("https://www.floraweb.de/artensteckbriefe/namenssuche.html"),false);
+        String flora=OnlinePlantArticle.floraWeb(s.species());
+        if(!flora.isEmpty())wideButton(body,"FloraWeb · diese Art (online)",()->externalSource(flora),false);
+        if(OnlinePlantArticle.taxon(s.species()).length()>0)wideButton(body,"Wikipedia · gezielte deutsche Suche (online)",()->externalSource("https://de.wikipedia.org/w/index.php?search="+OnlinePlantArticle.encode(OnlinePlantArticle.taxon(s.species()))),false);
+        wideButton(body,"Kew · gezielte Artensuche (online)",()->externalSource(OnlinePlantArticle.externalSearch(s.species())),false);
         wideButton(body,"Zurück",()->open(profileBack),true);
+    }
+    private void articlePanel(String scientific){
+        LinearLayout panel=card(body);
+        cardTitle(panel,"Deutsches Pflanzenlexikon","Wikipedia-Einleitung als Nachschlageinformation; keine fachlich bestätigte Artbestimmung oder Verzehrfreigabe.");
+        if(article!=null&&article.scientific().equals(PlantAtlas.normalize(scientific))){
+            OnlinePlantArticle.Article cached=articleStore.read(scientific);
+            boolean saved=cached!=null&&cached.revision()==article.revision();
+            panel.addView(text(article.title(),21,SAND,true));space(panel,6);
+            paragraph(panel,article.text(),16,SAND);space(panel,8);
+            paragraph(panel,(saved?"Offline-Kopie vorhanden. ":"")+"Quelle: deutschsprachige Wikipedia, Autorinnen und Autoren des Artikels, Auszug (ggf. gekürzt). CC BY-SA 4.0.",13,MUTED);
+            wideButton(panel,"Vollständiger Artikel / Autoren (online)",()->externalSource(article.source()),false);
+            wideButton(panel,"Textlizenz CC BY-SA 4.0 (online)",()->externalSource("https://creativecommons.org/licenses/by-sa/4.0/"),false);
+            if(!saved)wideButton(panel,cached==null?"Für offline speichern":"Offline-Kopie aktualisieren",()->{
+                if(articleStore.save(article)){articleStatus="Offline-Kopie gespeichert.";}else articleStatus="Offline-Speicherung nicht möglich (max. 512 Einträge).";
+                render();
+            },true);
+            else wideButton(panel,"Offline-Kopie entfernen",()->new AlertDialog.Builder(this).setTitle("Gespeicherten Lexikontext entfernen?")
+                .setMessage("Nur deine lokale Lexikon-Kopie wird entfernt. Der Pflanzenname und der öffentliche Artikel bleiben erhalten.")
+                .setNegativeButton("Abbrechen",null).setPositiveButton("Entfernen",(d,w)->{
+                    if(articleStore.remove(scientific)){article=null;articleStatus="Offline-Kopie entfernt.";render();}
+                    else toast("Kopie konnte nicht entfernt werden.");
+                }).show(),false);
+        }
+        if(!articleStatus.isEmpty())paragraph(panel,articleStatus,15,ORANGE);
+        paragraph(panel,"Online-Anfrage überträgt nur den wissenschaftlichen Artnamen an Wikipedia (neben üblichen Verbindungsdaten), kein Foto, keine Position, keinen Pl@ntNet-Schlüssel.",14,MUTED);
+        if(OnlinePlantArticle.taxon(scientific).isEmpty())paragraph(panel,"Für diesen uneindeutigen Taxonnamen ist kein sicherer automatischer Namensabgleich möglich.",14,MUTED);
+        else wideButton(panel,articleBusy?"Deutsche Infos werden geladen …":article==null?"Deutsche Online-Infos laden":"Online-Infos aktualisieren",()->{if(!articleBusy)loadArticle(scientific);},article==null);
+    }
+    private void loadArticle(String scientific){
+        if(!PROFILE.equals(page)||selectedPlant==null||!selectedPlant.species().equals(scientific)||articleBusy)return;
+        long token=++articleGeneration;articleBusy=true;articleStatus="Deutsche Beschreibung wird abgerufen …";render();
+        worker.execute(()->{
+            OnlinePlantArticle.Article answer=null;String status;
+            try{
+                answer=OnlinePlantArticle.fetch(scientific);
+                status=answer==null?"Kein eindeutig passender deutschsprachiger Artikel gefunden. Fachquelle oder gezielte Artensuche verwenden.":"Online-Auszug geladen. Bei Bedarf offline speichern.";
+            }catch(Exception e){status="Online-Infos derzeit nicht erreichbar. Vorhandene Offline-Daten bleiben erhalten.";}
+            OnlinePlantArticle.Article result=answer;String info=status;
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing()||token!=articleGeneration)return;
+                articleBusy=false;articleStatus=info;if(result!=null)article=result;
+                if(PROFILE.equals(page)&&selectedPlant!=null&&selectedPlant.species().equals(scientific))render();
+            });
+        });
     }
     private void about(){
         body.addView(text("Über Rocky Survival",26,SAND,true));space(body,12);
@@ -293,12 +351,14 @@ public final class MainActivity extends Activity {
         space(body,12);
         paragraph(body,"Pl@ntNet ViT-B (PlantCLEF 2024), Apache-2.0; 7.806 Klassen, vollständig lokal. Deutscher Feldvergleich mit kleiner Stichprobe, keine allgemeine Genauigkeitsgarantie. MobileNet ist nicht mehr enthalten.",16,MUTED);
         space(body,8);paragraph(body,"ONNX Runtime für Android, Microsoft / MIT License.",16,MUTED);
+        paragraph(body,"Videoplayer: AndroidX Media3 1.9.1 (Apache-2.0), wie im Rocky Media Center; lokale Dateien, keine Streaming-Funktion.",15,MUTED);
+        wideButton(body,"Media3 Lizenz",()->showAssetText("player/LICENSE","AndroidX Media3 · Apache-2.0"),false);
         wideButton(body,"ONNX Runtime Lizenz",()->showAssetText("plantnet_teacher/ort-LICENSE","ONNX Runtime · MIT"),false);
         wideButton(body,"Pflanzenatlas · Quellen und Bildlizenzen",()->showAssetText("atlas/SOURCES.txt","Pflanzenatlas · Quellen"),false);
         wideButton(body,"ViT-B Quelle",()->showAssetText("plantnet_teacher/SOURCE-NOTICE.txt","Pl@ntNet ViT-B · Quelle"),false);
         wideButton(body,"ViT-B Apache-2.0 Lizenz",()->showAssetText("plantnet_teacher/LICENSE","Pl@ntNet ViT-B · Apache-2.0"),false);
         warning(body,"Keine Verzehrfreigabe. Die Artvorschläge sind nicht sicher und ersetzen keine fachliche Bestimmung. Unbekannte oder nicht trainierte Arten können falsch zugeordnet werden.");
-        paragraph(body,"Fotos: Offline-Modell verarbeitet lokal. Nur im ausdrücklich gewählten Online-Modus wird ein ausgewähltes Foto über HTTPS an Pl@ntNet übertragen: standardmäßig nach Einzelbestätigung, optional nach vorheriger dauerhafter Einwilligung direkt. Keine Standort-/EXIF-Daten. Persönlicher API-Key im Android-Keystore geschützt. Packlisten, Bestand und Videokopien bleiben lokal; Deinstallation löscht App-Daten. Originale bleiben unverändert.",16,MUTED);
+        paragraph(body,"Fotos: Offline-Modell verarbeitet lokal. Nur im ausdrücklich gewählten Online-Modus wird ein ausgewähltes Foto über HTTPS an Pl@ntNet übertragen: standardmäßig nach Einzelbestätigung, optional nach vorheriger dauerhafter Einwilligung direkt. Keine Standort-/EXIF-Daten. Lexikon-Online-Infos senden nur den wissenschaftlichen Namen an Wikipedia; gespeicherte Auszüge bleiben lokal. Persönlicher API-Key im Android-Keystore geschützt. Packlisten, Bestand und Videokopien bleiben lokal; Deinstallation löscht App-Daten. Originale bleiben unverändert.",16,MUTED);
     }
     private void showAssetText(String path,String title){
         try(java.io.InputStream in=getAssets().open(path);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
@@ -656,7 +716,7 @@ public final class MainActivity extends Activity {
             for(VideoStore.Entry item:list){
                 LinearLayout c=card(body);c.addView(text(item.name(),20,SAND,true));
                 paragraph(c,String.format(Locale.GERMAN,"%.1f MB · interne Kopie",item.bytes()/1_000_000.0),15,MUTED);
-                space(c,7);wideButton(c,"▶ Abspielen",()->{selectedVideo=item;open(PLAYER);},true);
+                space(c,7);wideButton(c,"▶ Abspielen",()->startActivity(new Intent(this,OutdoorVideoActivity.class).putExtra(OutdoorVideoActivity.EXTRA_ID,item.id())),true);
                 LinearLayout buttons=row();TextView rename=button("Umbenennen",()->renameVideo(item),false),remove=button("Entfernen",()->confirmVideoDelete(item),false);
                 buttons.addView(rename,new LinearLayout.LayoutParams(0,-2,1));spaceH(buttons,8);buttons.addView(remove,new LinearLayout.LayoutParams(0,-2,1));c.addView(buttons);
             }
@@ -675,29 +735,6 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Abbrechen",null).setPositiveButton("Entfernen",(d,which)->{
                 try{videos.delete(item);render();}catch(Exception e){toast("Kopie konnte nicht entfernt werden.");}
             }).show();
-    }
-    private void stopPlayer(){
-        if(playing!=null){playing.setKeepScreenOn(false);playing.stopPlayback();playing=null;}
-    }
-    private void videoPlayer(){
-        if(selectedVideo==null){paragraph(body,"Kein Video ausgewählt.",16,MUTED);wideButton(body,"Zurück",()->open(VIDEOS),false);return;}
-        body.addView(text(selectedVideo.name(),22,SAND,true));space(body,10);
-        File file=videos.file(selectedVideo);
-        if(!file.isFile()){
-            warning(body,"Die interne Videokopie wurde nicht gefunden.");
-            wideButton(body,"Zurück",()->open(VIDEOS),false);return;
-        }
-        android.widget.VideoView player=new android.widget.VideoView(this);playing=player;
-        player.setBackgroundColor(Color.BLACK);
-        body.addView(player,new LinearLayout.LayoutParams(-1,dp(260)));
-        android.widget.MediaController controller=new android.widget.MediaController(this);
-        controller.setAnchorView(player);player.setMediaController(controller);
-        player.setOnPreparedListener(mp->{mp.setScreenOnWhilePlaying(true);player.start();});
-        player.setOnCompletionListener(mp->player.setKeepScreenOn(false));
-        player.setOnErrorListener((mp,what,extra)->{player.setKeepScreenOn(false);toast("Dieses Videoformat kann auf diesem Gerät nicht abgespielt werden.");return true;});
-        player.setVideoPath(file.getAbsolutePath());space(body,10);
-        paragraph(body,"Tippe auf das Video für die Wiedergabesteuerung. Wiedergabe nur aus intern kopierten Dateien.",15,MUTED);
-        wideButton(body,"Zurück zur Videothek",()->open(VIDEOS),false);
     }
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
 }

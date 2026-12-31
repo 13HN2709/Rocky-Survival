@@ -36,6 +36,9 @@ android {
 }
 dependencies {
     implementation("androidx.core:core:1.13.1")
+    // Same Media3 playback version as RMC DivX. No session/service or streaming dependencies.
+    implementation("androidx.media3:media3-exoplayer:1.9.1")
+    implementation("androidx.media3:media3-ui:1.9.1")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")

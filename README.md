@@ -9,19 +9,20 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 - **Offline ViT-B:** ausschließlich das größere, lokal mitgelieferte Pl@ntNet-ViT-B-Modell (7.806 Modellklassen); kein Modell-Download zur Laufzeit. MobileNet wurde nach dem Nutzervergleich entfernt. Keine besondere Deutschland-Genauigkeitsgarantie.
 - **Online Mitteleuropa** (regional für Deutschland empfohlen) und **Online Weltflora:** eigener verschlüsselt gespeicherter API-Key, optional, keine automatische Umschaltung. In Einstellungen → Pflanzenerkennung kann die wiederholte Foto-Rückfrage ausdrücklich abgeschaltet werden; bei gewähltem Online-Modus wird dann erst nach einer neuen bewussten Kamera-/Galerieauswahl direkt gesendet. Standard: Einzelbestätigung. Schlüssel löschen/ersetzen setzt Direktversand zurück. Nur neu codierte JPEG-Bildpixel via HTTPS zu Pl@ntNet, keine EXIF/GPS/Originaldateinamen. [API-Konditionen](https://my.plantnet.org/pricing) · [Anbieterbedingungen](https://my.plantnet.org/terms_of_use).
 - Deutsche Bezeichnungen stehen zuerst, der wissenschaftliche Name darunter. 7.314 lokale Namenseinträge aus zwei CC-BY-4.0-GBIF-Datensätzen (2.878/7.806 Modelllabels zugeordnet); fehlende deutsche Namen werden nicht erfunden. Die Namensliste verändert weder Klassen noch Scores.
-- Anklickbare Pflanzenvorschläge führen zu einem unabhängigen Offline-Atlas. Sechs illustrierte Steckbriefe zum Start, Namenssuche und historischer Rote-Liste-Stand (2018), wenn belegt. Bei anderen Arten klar gekennzeichnete Teilinformationen. Quellen und Lizenzen in der App. **Keine Verzehrfreigabe.**
+- Anklickbare Pflanzenvorschläge führen zu einem unabhängigen Offline-Atlas. Sieben lokale Steckbriefe (sechs mit Bild), priorisierte Namenssuche und historischer Rote-Liste-Stand (2018), wenn belegt. Bei anderen Arten klar gekennzeichnete Teilinformationen; auf Wunsch deutschsprachiger Wikipedia-Auszug mit Namensabgleich und Quellen-/Revisionslink, ausdrücklich lokal speicherbar (maximal 512). Volltext bleibt online. Quellen und Lizenzen in der App. **Keine Verzehrfreigabe.**
 
 ## Weitere Funktionen
 
 - Drei individuell anpassbare Packlisten, Personenanzahl und Tage, Gruppen-/Person-/Personentag-Bedarf, Bestand und Packzustand. Planungseinheiten statt vorgegebener Trinkwasser- oder Nahrungsmengen.
 - Mein Equipment, gemeinsamer lokaler Bestand.
-- Eigene Videos: lokal kopieren, benennen, abspielen und nur die App-Kopie nach Bestätigung entfernen. Keine Übertragung, Originale bleiben unberührt.
+- Eigene Videos: lokal kopieren, benennen, mit dem Media3-basierten RMC-DivX-Ansatz abspielen und nur die App-Kopie nach Bestätigung entfernen. Eigene Playerseite mit umschaltbarer Texture-/Surface-Bildausgabe, Vollbild, Format/Zoom, Tempo, Spulen, Ton, Video-Wechsel, Resume und sichtbarkeitsgebundener Display-Wachhaltung. Keine Übertragung, Originale bleiben unberührt.
 - Weitere Module (Tarp/Knoten, Wasser, Orientierung, Erste Hilfe, Notfallvorsorge) in Vorbereitung.
 
 ## Entwicklungsstand
 
 - [x] #5: 28 Unit-Tests, zwei geprüfte Modellpfade und Signatur/Assets, [Testpaket, 449 MB ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/52872086642/artifacts/18291546392). Beide Offline-Modelle und beide Online-Modi am Handy tatsächlich benutzt. Fünf beschriftete Referenzfotos vergleichend getestet; keine allgemeine Genauigkeitsmessung.
-- [x] Aufräumpaket auf Development vorbereitet: drei Modi, Begrüßungsbild, Menü, deutsche Namen, Atlas, optionaler Direktversand. Neuer CI-/Gerätetest offen.
+- [x] #6: 31 Tests, Signatur/Assets, [APK-ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/52883861987/artifacts/18295783476); Nutzer bestätigt Startseite, Menü/Packliste/Atlas-Namenssuche und Videoimport am Handy. Video: Ton vorhanden, Bild bei allen Videos schwarz.
+- [x] Player- und Lexikon-Paket #7 auf Development vorbereitet (CI und Gerätetest offen). Sieben geprüfte Startprofile, Nutzer kann deutsche Online-Auszüge lokal speichern; keine KI-Essbarkeitsentscheidung.
 - [ ] Flugmodus, Kamera, Datenmigration, Schlüsselersatz/-löschung, Direktversand an/aus, Menü/Atlas, Packlisten und private Videokopien am Handy prüfen.
 - [ ] Weitere fachlich belegte Steckbriefe und unabhängige Deutschland-Modellqualifizierung. Kein Store-Release/Main-Push.
 
@@ -29,4 +30,4 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 
 [Roadmap](docs/ROADMAP.md) · [Datenquellen und Sicherheit](docs/SAFETY_AND_SOURCES.md) · [Build](docs/BUILD.md) · [Übergabe](docs/CURRENT_HANDOFF.md)
 
-[Pl@ntNet ViT-B, Apache-2.0](https://huggingface.co/PlantNet/vit_base_patch14_reg4_dinov2_lvd142m.pc24_all), ONNX Runtime MIT. App-Lizenz separat zu entscheiden. Fotos und Datensätze haben ihre eigenen angegebenen Lizenzen.
+[Pl@ntNet ViT-B, Apache-2.0](https://huggingface.co/PlantNet/vit_base_patch14_reg4_dinov2_lvd142m.pc24_all), ONNX Runtime MIT, AndroidX Media3 1.9.1 Apache-2.0. App-Lizenz separat zu entscheiden. Fotos und Datensätze haben ihre eigenen angegebenen Lizenzen.

@@ -58,8 +58,11 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     labels = json.loads(apk.read(teacher_prefix + "labels.json"))
     assert sum(" ".join(l["species"].split()) in index for l in labels) == 2878
     profiles = json.loads(apk.read("assets/atlas/profiles.json"))
-    assert len(profiles) == 6 and all(p["scientific"] in index and p["sources"] and "assets/atlas/" + p["image"] in apk.namelist() for p in profiles)
-    print("German reference names:", len(rows), "model labels:", 2878, "illustrated profiles:", len(profiles))
+    assert len(profiles) == 7 and all(p["scientific"] in index and p["sources"] and p["foodStatus"] in ("PARTS","PREPARATION","TOXIC","UNKNOWN") for p in profiles)
+    illustrated = [p for p in profiles if p.get("image")]
+    assert len(illustrated) == 6 and all("assets/atlas/" + p["image"] in apk.namelist() for p in illustrated)
+    print("German reference names:", len(rows), "model labels:", 2878, "profiles:", len(profiles), "illustrated profiles:", len(illustrated))
+    assert apk.read("assets/player/LICENSE") == Path("app/src/main/assets/player/LICENSE").read_bytes()
     for abi in ("arm64-v8a", "x86_64"):
         assert any(p.startswith("lib/" + abi + "/") and "onnxruntime" in p for p in apk.namelist()), abi
 print("Offline assets and supported native ABI libraries verified.")

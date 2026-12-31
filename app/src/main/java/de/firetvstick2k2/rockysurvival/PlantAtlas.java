@@ -60,11 +60,42 @@ final class PlantAtlas {
         }
         for(Name n:names.values()){
             String de=preferredName(n.scientific(),"");
-            if(de.toLowerCase(Locale.GERMAN).contains(q)||n.german().toLowerCase(Locale.GERMAN).contains(q)||n.scientific().toLowerCase(Locale.GERMAN).contains(q)){
-                result.add(new Name(n.scientific(),de,n.source(),n.redList()));if(result.size()>=60)break;
+            if(matchRank(q,de,n.german(),n.scientific())<9)
+                result.add(new Name(n.scientific(),de,n.source(),n.redList()));
+        }
+        result.sort(java.util.Comparator
+            .comparingInt((Name n)->matchRank(q,n.german(),lookup(n.scientific()).german(),n.scientific()))
+            .thenComparingInt(n->isInfraspecific(n.scientific())?1:0)
+            .thenComparingInt(n->n.source().equals("DE2018")?0:1)
+            .thenComparingInt(n->profile(n.scientific())!=null?0:1)
+            .thenComparing(Name::german,String.CASE_INSENSITIVE_ORDER).thenComparing(Name::scientific));
+        List<Name> unique=new ArrayList<>();java.util.HashSet<String> seen=new java.util.HashSet<>();
+        for(Name n:result){
+            // Only cosmetic punctuation/spacing variants of the same full authorship; don't merge species or subspecies.
+            if(seen.add(dedupeKey(n.scientific(),n.german())))unique.add(n);
+            if(unique.size()>=60)break;
+        }
+        return unique;
+    }
+    static boolean isInfraspecific(String scientific){
+        return normalize(scientific).matches(".*\\s(?:subsp\\.|ssp\\.|var\\.|f\\.|agg\\.|s\\.\\s?[ls]\\.).*");
+    }
+    static String dedupeKey(String scientific,String german){
+        return normalize(scientific).replaceAll("[.\\s]","")+"|"+normalize(german).toLowerCase(Locale.GERMAN);
+    }
+    static int matchRank(String q,String... names){
+        int best=9;
+        for(String name:names){
+            String n=normalize(name).toLowerCase(Locale.GERMAN);
+            for(String alias:n.split("[,·;]")){
+                String s=alias.trim();
+                if(s.equals(q))best=Math.min(best,0);
+                else if(java.util.regex.Pattern.compile("(?:^|[^\\p{L}\\p{N}])"+java.util.regex.Pattern.quote(q)+"(?:$|[^\\p{L}\\p{N}])").matcher(s).find())best=Math.min(best,1);
+                else if(s.startsWith(q))best=Math.min(best,2);
+                else if(s.contains(q))best=Math.min(best,3);
             }
         }
-        return result;
+        return best;
     }
     static String redListLabel(String code){
         return switch(code==null?"":code){

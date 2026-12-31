@@ -31,9 +31,14 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 
 - [ ] Pflanzensteckbrief im Anschluss an die unbestätigten Vorschläge und im offline durchsuchbaren Atlas: deutsche Namen, rechtmäßig nutzbare Fotos, konkrete Merkmale, Verwechslungspartner, Schutzstatus, fachlich belegte Giftigkeit und ggf. sichere Zubereitung/essbare Pflanzenteile. Rotbuche/Bucheckern als erstes Beispiel, keine Verzehrfreigabe aus Foto. Wissensvermittlung für Camping und normale Spaziergänge, nicht nur Krisen.
 
-## Gemeinsames Aufräumpaket (#6, CI offen)
+## Gemeinsames Aufräumpaket (#6, CI grün)
 - [x] ViT-B einziger Offline-Modus, beide Online-Floren; alter Standard migriert, kein MobileNet-Modell im APK.
 - [x] Begrüßung mit Zelt/Lagerfeuer, Hamburger-Kategorien, eigener Einstellungen-Unterpunkt Pflanzenerkennung, Kamera/Galerie direkt nach aktiver Einwilligung ohne wiederholtes Online-Dialogfeld.
 - [x] Deutscher Name zuerst, Fachname darunter, nachweisbar lizenzierte lokale Namensliste, sechs erste Offline-Steckbriefe und anklickbare Kandidaten. Fehlende Informationen ausdrücklich sagen.
 - [ ] Repräsentativer Deutschland-Modellvergleich und Ausbau Atlas; fachlich sichere Verwechslungen und giftige Arten priorisieren. Kein Verzehr-Nachweis durch Foto.
 - [ ] CI und echte Gerätetests dieses Pakets; übrige Outdoor-Module weiter geplant.
+
+## Paket #7 – Pflanzenlexikon und Videoplayer
+- [x] Nutzerwunsch deutschsprachiges kompaktes Offline-Lexikon, Volltext online; ein Efeu-Textprofil, belegte Nutzungsstatus für sieben Fachprofile, Suche nach Ganzwort und Dublettenbereinigung, explizite deutsche Online-Auszüge mit speicherbarer Offline-Kopie (max. 512). Kein pauschales Lebensmittelmerkmal aus Modell/Online-Abruf. Weitere geprüfte lokale Arten geplant, möglichst verbreitete heimische Wildpflanzen und gefährliche Verwechslungen zuerst.
+- [x] Playerwechsel auf Media3 wie RMC DivX (lokale private Videos), Bildausgabe Texture/Surface, Vollbild, Zoom, Anpassen/Füllen, Tempo, Lautstärke-/Helligkeitsgesten, Position/Queue und Screen-on. Keine Video-/Packdaten-Migration.
+- [ ] Build #7 und tatsächliche Wiedergabe/i/o/Flugmodus prüfen. LibVLC und PiP nur bei echtem Bedarf und nach Offline-/Lizenzprüfung.

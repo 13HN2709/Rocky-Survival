@@ -44,3 +44,11 @@ Run 52865433942 / Commit b2ad2c8e902a55875d0b62e8daa602f72b440809: SDK erfolgrei
 - [ ] #6 CI/Signatur, 31 Unit-Tests, Teacher-Assets und Namens-/Bildasset-Gates verifizieren. Echte Gerätetests: Upgrade #5, Kamera/Galerie/Flugmodus, drei Modi, Key bleibt gültig, Direktversand explizit aktivieren/deaktivieren/Key ersetzen, Abbruch, alle Menüseiten/Steckbriefe, Packliste/Videokopien unverändert. Kein Main-Push oder manuell ausgelöster Build/Hardwaretest.
 1. prepare_model.sh lädt nur gepinnte ORT-Lizenzen. prepare_teacher_assets.sh exportiert ausschließlich ViT-B, prüft unveränderte Labeldatei und Parität auf zwei Synthetikinputs.
 2. APK-Gate: kein assets/plantnet/; ViT-B-Descriptor/Gewichte, geordnete Labels, ORT-Lizenzen, Offline-Atlasdaten und Bilder gegen lokale Buildquellen prüfen. Berechtigungen und Signing unverändert. Keine MobileNet-Inferenz mehr.
+
+## #6 tatsächlich geprüft
+- [x] Run 52883861987 / Job 163718935216 / Commit ecd7c1245a6d99df59573746a4cf0e937691874c (Tree f4a126c5a958bf9b0a0e03bb6595aa4aafb84b6a), tatsächlich grün. 31/31 Tests; ViT-B-Parität 2×, 7.806 Labels, 7.314 Namenszeilen/2.878 zugeordnete Modelllabels, 6 bebilderte Profile, kein MobileNet, APK 0.1.6 signiert (Cert c60dfdc891073bc345a1f71a7e7132b14e85d8073a276b97d25eb2f6f473a74a), Berechtigungsallowlist und 16K-Zipalign. [ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/52883861987/artifacts/18295783476), 378918508 Byte, SHA256 bca0fa4d3ea417f0c144a9775542c2eba8b6906cb16978ac9037456d368c54ba, bis 07.01.2027.
+
+## #7 Prüfplan
+- [x] RMC Media3 1.9.1 als lokale Java-Activity übernommen, Apache-Text beigefügt; keine Netzwerk-Medienquelle, kein LibVLC oder Session-Service. Library-Berechtigungen ACCESS_NETWORK_STATE und WAKE_LOCK im Manifest entfernt, gleiches abschließendes CI-Manifest-Gate bleibt streng. Media3 APIs/manifest/attrs am offiziellen 1.9.1-Tag kontrolliert.
+- [x] 16 zusätzliche Host-Tests für Playback-Policy, Namenssuche und Online-Artikel-Parser; Gate >=47, keine übersprungenen Tests. APK-Gate: sieben Profile einschließlich Efeu, sechs Bilder, erlaubte typisierte Nutzungshinweise und Media3-Lizenz; bisherige Modell-/Signatur-/Label-/Berechtigungsprüfung unverändert.
+- [ ] Automatisch ausgelöste CI-Resultate und echte Gerätewiedergabe prüfen. Keine echten Geräte-/Netz-/CI-Ergebnisse behaupten, bevor diese vorliegen.

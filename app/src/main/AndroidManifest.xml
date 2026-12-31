@@ -5,6 +5,8 @@
     <!-- Optional user-selected provider; no cleartext traffic. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Media3 default permissions are not needed for local, visible playback. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
     <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent></queries>
     <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Rocky Survival"
         android:icon="@drawable/ic_survival" android:theme="@style/AppTheme"
@@ -13,6 +15,8 @@
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <activity android:name=".OutdoorVideoActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.photos" android:exported="false"
             android:grantUriPermissions="true">

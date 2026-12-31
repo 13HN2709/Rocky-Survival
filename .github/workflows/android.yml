@@ -35,7 +35,7 @@ jobs:
         run: bash scripts/prepare_model.sh
       - name: Export and verify sole offline ViT-B model
         run: bash scripts/prepare_teacher_assets.sh
-      - name: Unit tests (image inputs, ranking, pack list and recognition modes)
+      - name: Unit tests (recognition, atlas, pack list and local playback policies)
         run: |
           set -o pipefail
           for attempt in 1 2 3; do
@@ -52,7 +52,7 @@ jobs:
           assert files, "Missing test reports"
           roots = [ET.parse(f).getroot() for f in files]
           counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
-          assert counts["tests"] >= 31 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          assert counts["tests"] >= 47 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
           print("Verified unit test results:", counts)
           PY
       - name: Compile signed development APK if repository keys are configured
