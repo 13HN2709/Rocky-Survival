@@ -20,3 +20,9 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 4. Orientierung: Kompass (Sensorkalibrierung/Fehlerzustände), Karte/Offline-Bereiche, GPS nur optional und lokal, Positionsnotiz.
 5. Erste Hilfe, Trinkwasser und Notfallvorsorge: fachlich kuratierte Quellen wie DRK/DGUV, BBK und Behörden; Inhalte versionieren, Grenzen, Notruf und druck-/offline-lesbare Kurzanleitungen. Keine Selbstdiagnose und keine erfundenen Verfahren.
 6. Weitere Natur-/Campingthemen, lokale Suchfunktion, Lesezeichen, Offline-Updates als geprüfte neue APK. Keine Internetberechtigung für Basisedition.
+
+## 31.12.2026 – Pflanzenerkennung ausbauen
+- [x] Drei Geräte-Galerietests dokumentiert, Modellklassengrenzen und Taxonomie geprüft; offizieller größerer Teacher mit gleicher Artenliste gefunden.
+- [ ] Vollständiger geprüfter Offline-Teacher-Export, Geräte-A/B und niedrige Modellwerte klar als unsicher anzeigen. Keine ungeprüfte Prozentskalenanpassung. Einstellungsmenü für verfügbare Modelle statt blindem Austausch.
+- [ ] Deutschland-Modus mit rechtmäßig nutzbarer Artenreferenz/Synonymen/deutschen Namen und unabhängiger Modellbewertung; mögliche BioCLIP-Integration separat.
+- [ ] Nutzerwunsch optionaler Online-Modus für Alltag: Standard offline, bewusste Auswahl und Bestätigung vor Foto-Upload, persönlicher API-Key, keine automatische Online-Fallbacks. Netzwerk/Berechtigung erst in diesem Paket ergänzen; keine Veränderung der bisherigen Offline-Basis. [Qualifizierungsplan](MODEL_QUALIFICATION.md).

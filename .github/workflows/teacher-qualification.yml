@@ -1,0 +1,44 @@
+name: Rocky Survival – experimental teacher export
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'model-qualification/**'
+      - '.github/workflows/teacher-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned teacher safetensors and check mappings
+        run: bash model-qualification/prepare_teacher.sh "$RUNNER_TEMP/rocky-teacher-src"
+      - name: Install pinned CPU toolchain
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/rocky-teacher-env"
+          p="$RUNNER_TEMP/rocky-teacher-env/bin/pip"
+          "$p" install --only-binary=:all: 'https://download-r2.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=8f8b3cfc53010a4b4a3c7ecb88c212e9decc4f5eeb6af75c3c803937d2d60947' 'https://download-r2.pytorch.org/whl/cpu/torchvision-0.22.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=b5fa7044bd82c6358e8229351c98070cf3a7bf4a6e89ea46352ae6c65745ef94'
+          "$p" install --only-binary=:all: timm==1.0.22 safetensors==0.6.2 onnx==1.20.1 onnxruntime==1.32.0 numpy==2.4.4
+      - name: Export static FP32 ONNX and verify numerical parity on CPU
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+        run: |
+          "$RUNNER_TEMP/rocky-teacher-env/bin/python" model-qualification/export_teacher.py "$RUNNER_TEMP/rocky-teacher-src" teacher-dist
+          (cd teacher-dist && sha256sum teacher.onnx labels.json metadata.json LICENSE SOURCE-NOTICE.txt > SHA256SUMS.txt && sha256sum --check SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rocky-Survival-teacher-qualification-${{ github.run_number }}
+          path: teacher-dist/
+          retention-days: 7
+          if-no-files-found: error
