@@ -42,11 +42,27 @@ public final class MainActivity extends Activity {
     private static final int PICK_PHOTO=4101, CAMERA=4102, PICK_VIDEO=4103;
     private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final ExecutorService atlasWorker=Executors.newSingleThreadExecutor();
+    private final ExecutorService articleWorker=Executors.newSingleThreadExecutor();
+    private final ExecutorService imageWorker=Executors.newSingleThreadExecutor();
+    private final android.util.LruCache<String,android.graphics.Bitmap> imageCache=new android.util.LruCache<>(12*1024*1024){
+        @Override protected int sizeOf(String key,android.graphics.Bitmap value){return value.getAllocationByteCount();}
+    };
+    private long viewGeneration;
+    private boolean redrawAfterStop;
     private PackingStore packing;
     private VideoStore videos;
     private PlantRecognitionSettings recognition;
     private PlantRecognitionMode resultMode=PlantRecognitionMode.OFFLINE_TEACHER;
-    private PlantAtlas atlas;
+    private PlantAtlas atlas=PlantAtlas.empty();
+    private boolean atlasReady,atlasLoadFailed,atlasSearchBusy,atlasExpanded,atlasExpert;
+    private String atlasHabitat="ALL";
+    private long atlasGeneration;
+    private java.util.concurrent.Future<?> atlasFuture,articleFuture;
+    private OnlinePlantArticle.Request articleRequest;
+    private PlantAtlas.SearchResult atlasResult;
+    private int atlasOffset;
+    private static final int ATLAS_PAGE_SIZE=10;
     private PlantArticleStore articleStore;
     private OnlinePlantArticle.Article article;
     private String articleStatus="";
@@ -68,7 +84,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        packing=new PackingStore(this);videos=new VideoStore(this);recognition=new PlantRecognitionSettings(this);atlas=new PlantAtlas(this);articleStore=new PlantArticleStore(this);
+        packing=new PackingStore(this);videos=new VideoStore(this);recognition=new PlantRecognitionSettings(this);articleStore=new PlantArticleStore(this);atlasExpert=getSharedPreferences("atlas-ui-v1",MODE_PRIVATE).getBoolean("expert",false);
         plan=packing.load(packing.selected());
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
@@ -87,15 +103,33 @@ public final class MainActivity extends Activity {
             }
         }
         render();
+        atlasWorker.execute(()->{
+            PlantAtlas loaded;
+            try{loaded=new PlantAtlas(getApplicationContext());}
+            catch(java.util.concurrent.CancellationException e){return;}
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing())return;
+                atlas=loaded;atlasReady=true;atlasLoadFailed=!loaded.available();
+                if(ATLAS.equals(page)||PROFILE.equals(page)||(PLANT.equals(page)&&!busy&&!plantResults.isEmpty()))render();
+            });
+        });
     }
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);out.putString("page",page);
         if(cameraFile!=null)out.putString("cameraFile",cameraFile.getAbsolutePath());
         if(photoModeAtSelection!=null){out.putString("photoMode",photoModeAtSelection.name());out.putBoolean("photoDirect",photoDirectAtSelection);}
     }
+    @Override protected void onStop(){
+        if(atlasSearchBusy){cancelAtlasSearch();redrawAfterStop=true;}
+        if(articleBusy){cancelArticle();articleStatus="Abruf beendet.";redrawAfterStop=true;}
+        super.onStop();
+    }
+    @Override protected void onResume(){
+        super.onResume();if(redrawAfterStop){redrawAfterStop=false;render();}
+    }
     @Override protected void onDestroy(){
         if(pendingConsentFile!=null){pendingConsentFile.delete();pendingConsentFile=null;}
-        worker.shutdownNow();super.onDestroy();
+        cancelAtlasSearch();cancelArticle();atlasWorker.shutdownNow();articleWorker.shutdownNow();imageWorker.shutdownNow();imageCache.evictAll();worker.shutdownNow();super.onDestroy();
     }
     @Override public void onBackPressed(){
         if(PROFILE.equals(page)){open(profileBack);return;}
@@ -140,8 +174,13 @@ public final class MainActivity extends Activity {
     private void warning(LinearLayout l,String value){
         TextView t=text(value,15,RED,true);t.setPadding(dp(13),dp(12),dp(13),dp(12));t.setBackground(shape(WARNING,RED,12));l.addView(t);space(l,12);
     }
-    private void open(String dest){page=dest;render();}
+    private void open(String dest){
+        if(ATLAS.equals(page)&&!ATLAS.equals(dest))cancelAtlasSearch();
+        if(PROFILE.equals(page)&&!PROFILE.equals(dest))cancelArticle();
+        page=dest;render();
+    }
     private void render(){
+        viewGeneration++;
         LinearLayout base=column();base.setBackgroundColor(BG);
         base.setPadding(dp(17),0,dp(17),0);
         base.setOnApplyWindowInsetsListener((v,insets)->{
@@ -187,14 +226,34 @@ public final class MainActivity extends Activity {
             .setItems(labels,(d,i)->open(pages[i])).setNegativeButton("Schließen",null).show();
     }
     private void addAssetPhoto(LinearLayout parent,String asset,String description){
-        try(java.io.InputStream in=getAssets().open(asset)){
-            android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(in);
-            if(bmp==null)throw new java.io.IOException("Photo unavailable");
-            android.widget.ImageView image=new android.widget.ImageView(this);
-            image.setImageBitmap(bmp);image.setAdjustViewBounds(true);image.setMaxHeight(dp(420));
-            image.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);image.setContentDescription(description);
-            parent.addView(image,new LinearLayout.LayoutParams(-1,-2));space(parent,12);
-        }catch(Exception e){paragraph(parent,"Bild derzeit nicht verfügbar.",14,MUTED);}
+        android.widget.ImageView image=new android.widget.ImageView(this);
+        image.setAdjustViewBounds(true);image.setMaxHeight(dp(420));
+        image.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);image.setContentDescription(description);
+        parent.addView(image,new LinearLayout.LayoutParams(-1,-2));space(parent,12);
+        android.graphics.Bitmap cached=imageCache.get(asset);
+        if(cached!=null){image.setImageBitmap(cached);return;}
+        image.setMinimumHeight(dp(100));
+        long token=viewGeneration;
+        imageWorker.execute(()->{
+            android.graphics.Bitmap bmp=null;
+            try{
+                android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
+                options.inJustDecodeBounds=true;
+                try(java.io.InputStream in=getAssets().open(asset)){android.graphics.BitmapFactory.decodeStream(in,null,options);}
+                if(options.outWidth<1||options.outHeight<1)throw new java.io.IOException("Photo unavailable");
+                options.inJustDecodeBounds=false;options.inSampleSize=1;
+                while(Math.max(options.outWidth,options.outHeight)/options.inSampleSize>1600)options.inSampleSize*=2;
+                try(java.io.InputStream in=getAssets().open(asset)){bmp=android.graphics.BitmapFactory.decodeStream(in,null,options);}
+                if(bmp!=null&&!Thread.currentThread().isInterrupted())imageCache.put(asset,bmp);
+            }catch(Exception|OutOfMemoryError ignored){}
+            android.graphics.Bitmap answer=bmp;
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing()||token!=viewGeneration)return;
+                image.setMinimumHeight(0);
+                if(answer!=null)image.setImageBitmap(answer);
+                else image.setContentDescription("Bild derzeit nicht verfügbar.");
+            });
+        });
     }
     private void home(){
         LinearLayout hero=card(body);
@@ -220,22 +279,95 @@ public final class MainActivity extends Activity {
             paragraph(c,"· "+label,16,MUTED);space(c,6);
         }
     }
+    private static String habitatLabel(String habitat){
+        return switch(habitat){case "WALD"->"Wald";case "WIESE"->"Wiese und Weg";case "GEHOELZ"->"Sträucher und Gehölze";case "GIFTIG"->"Giftpflanzen";case "KULTUR"->"Kulturpflanzen";default->"Alle";};
+    }
     private void atlasPage(){
         body.addView(text("Pflanzenatlas",26,SAND,true));space(body,8);
-        paragraph(body,"Deutsches Pflanzenlexikon: sieben lokale Steckbriefe (sechs mit Bild), viele weitere Namen und historische Rote-Liste-Daten. Deutsche Online-Infos lassen sich offline speichern. Keine Verzehrfreigabe.",16,MUTED);
-        space(body,10);EditText query=input(atlasQuery,false,120);query.setHint("Deutscher oder wissenschaftlicher Name");body.addView(query);
-        wideButton(body,"Suchen",()->{atlasQuery=query.getText().toString();render();},true);
-        if(!atlasQuery.isEmpty())wideButton(body,"Steckbriefe anzeigen",()->{atlasQuery="";render();},false);
-        List<PlantAtlas.Name> entries=atlas.search(atlasQuery);
-        if(entries.isEmpty())paragraph(body,"Keine passenden lokalen Namen gefunden.",16,MUTED);
-        for(PlantAtlas.Name n:entries){
-            LinearLayout c=card(body);c.addView(text(n.german(),20,SAND,true));paragraph(c,n.scientific(),14,MUTED);
-            wideButton(c,atlas.profile(n.scientific())!=null?"Steckbrief ansehen":articleStore.read(n.scientific())!=null?"Offline-Infos ansehen":"Pflanzeninfos ansehen",()->showProfile(new PlantEngine.Suggestion(n.scientific(),"","",0,n.german()),ATLAS),false);
+        if(!atlasReady){paragraph(body,"Lokales Lexikon wird einmalig vorbereitet … Das Menü bleibt nutzbar.",16,MUTED);return;}
+        if(atlasLoadFailed){warning(body,"Die lokalen Lexikondaten konnten nicht vollständig geladen werden.");return;}
+        paragraph(body,"Deutschland · Lerne typische Pflanzen kennen. Die zehn Startprofile können nach Lebensraum gefiltert werden. Die vollständige Namensliste bleibt durchsuchbar.",16,MUTED);
+        space(body,10);
+        wideButton(body,atlasExpert?"Ansicht: Fachdetails":"Ansicht: Alltag Deutschland",()->{
+            atlasExpert=!atlasExpert;atlasExpanded=false;atlasOffset=0;
+            getSharedPreferences("atlas-ui-v1",MODE_PRIVATE).edit().putBoolean("expert",atlasExpert).apply();render();
+        },false);
+        EditText query=input(atlasQuery,false,120);query.setHint("z. B. Löwenzahn oder Brombeere");query.setSingleLine(true);query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);body.addView(query);
+        Runnable submit=()->{
+            String value=query.getText().toString();
+            android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+            if(keyboard!=null)keyboard.hideSoftInputFromWindow(query.getWindowToken(),0);
+            startAtlasSearch(value);
+        };
+        query.setOnEditorActionListener((v,id,event)->{if(id==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){submit.run();return true;}return false;});
+        wideButton(body,"Suchen",submit,true);
+        if(!atlasQuery.isEmpty())wideButton(body,"Zurück zu Alltags-Steckbriefen",()->startAtlasSearch(""),false);
+        if(atlasSearchBusy){
+            paragraph(body,"Lokale Namenssuche läuft …",16,ORANGE);
+            wideButton(body,"Suche abbrechen",()->{cancelAtlasSearch();render();},false);
+            return;
         }
-        if(entries.size()==60)paragraph(body,"Bis zu 60 Treffer gezeigt. Suche weiter eingrenzen.",14,MUTED);
+        if(atlasQuery.isEmpty()){
+            wideButton(body,"Bereich: "+habitatLabel(atlasHabitat),()->{
+                String[] labels={"Alle","Wald","Wiese und Weg","Sträucher und Gehölze","Giftpflanzen","Kulturpflanzen"};
+                String[] values={"ALL","WALD","WIESE","GEHOELZ","GIFTIG","KULTUR"};
+                new AlertDialog.Builder(this).setTitle("Alltags-Steckbriefe filtern").setItems(labels,(d,i)->{atlasHabitat=values[i];render();}).setNegativeButton("Abbrechen",null).show();
+            },false);
+            paragraph(body,"Ausgewählte Startprofile · keine vollständige Liste aller dort vorkommenden Arten.",14,MUTED);
+            for(PlantAtlas.Name n:atlas.starterProfiles(atlasHabitat))atlasCard(n,false);
+            return;
+        }
+        if(atlasResult==null){paragraph(body,"Suche wurde beendet. Tippe auf Suchen, um erneut zu starten.",16,MUTED);return;}
+        List<PlantAtlas.Name> entries=atlasResult.entries();int total=entries.size();
+        if(total==0){paragraph(body,"Keine passenden lokalen Namen gefunden.",16,MUTED);return;}
+        boolean details=atlasExpert||atlasExpanded;
+        int simple=atlasResult.simpleCount();
+        int from=details?Math.max(0,Math.min(atlasOffset,((total-1)/ATLAS_PAGE_SIZE)*ATLAS_PAGE_SIZE)):0;
+        int to=details?Math.min(from+ATLAS_PAGE_SIZE,total):simple;
+        if(!details&&atlasResult.everydayCount()>0)paragraph(body,"Alltags-Treffer · typischer Lexikon-Einstieg, keine Artbestätigung.",16,ORANGE);
+        else paragraph(body,"Treffer "+(from+1)+"–"+to+" von "+total+".",15,MUTED);
+        for(int i=from;i<to;i++)atlasCard(entries.get(i),i<atlasResult.everydayCount());
+        if(!details&&total>simple)wideButton(body,"Weitere botanische Treffer ("+(total-simple)+")",()->{atlasExpanded=true;atlasOffset=0;render();},false);
+        if(details){
+            if(to<total)wideButton(body,"Nächste "+Math.min(ATLAS_PAGE_SIZE,total-to)+" Treffer",()->{atlasOffset=to;render();},true);
+            if(from>0)wideButton(body,"Vorherige Treffer",()->{atlasOffset=Math.max(0,from-ATLAS_PAGE_SIZE);render();},false);
+            if(!atlasExpert&&atlasExpanded)wideButton(body,"Nur Alltags-Treffer anzeigen",()->{atlasExpanded=false;atlasOffset=0;render();},false);
+        }
+    }
+    private void atlasCard(PlantAtlas.Name n,boolean everyday){
+        LinearLayout c=card(body);c.addView(text(n.german(),20,SAND,true));paragraph(c,n.scientific(),14,MUTED);
+        org.json.JSONObject detail=atlas.profile(n.scientific());
+        if(detail!=null){
+            if(detail.optBoolean("group"))paragraph(c,"Artengruppe · umfasst zahlreiche ähnliche Kleinarten",14,MUTED);
+            String food=detail.optString("foodStatus","UNKNOWN");
+            if(food.equals("TOXIC"))paragraph(c,"Artinfo: GIFTIG · nicht verzehren",15,RED);
+            else paragraph(c,switch(food){case "PARTS"->"Artinfo: essbare Pflanzenteile beschrieben";case "PREPARATION"->"Artinfo: geeignete Verarbeitung nötig";default->"Artinfo: keine geprüfte Essbarkeitsangabe";},14,MUTED);
+        }
+        wideButton(c,detail!=null?"Steckbrief ansehen":articleStore.read(n.scientific())!=null?"Offline-Infos ansehen":"Pflanzeninfos ansehen",()->showProfile(new PlantEngine.Suggestion(n.scientific(),"","",0,n.german()),ATLAS),everyday);
+    }
+    private void cancelAtlasSearch(){
+        atlasGeneration++;atlasSearchBusy=false;
+        if(atlasFuture!=null){atlasFuture.cancel(true);atlasFuture=null;}
+    }
+    private void startAtlasSearch(String query){
+        cancelAtlasSearch();atlasQuery=PlantAtlas.normalize(query);
+        atlasResult=null;atlasExpanded=false;atlasOffset=0;
+        if(atlasQuery.isEmpty()){render();return;}
+        if(!atlasReady||atlasLoadFailed){render();return;}
+        long token=atlasGeneration;String selected=atlasQuery;PlantAtlas snapshot=atlas;
+        atlasSearchBusy=true;render();
+        atlasFuture=atlasWorker.submit(()->{
+            PlantAtlas.SearchResult result;
+            try{result=snapshot.search(selected);}
+            catch(java.util.concurrent.CancellationException e){return;}
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing()||!ATLAS.equals(page)||token!=atlasGeneration)return;
+                atlasSearchBusy=false;atlasFuture=null;atlasResult=result;render();
+            });
+        });
     }
     private void showProfile(PlantEngine.Suggestion s,String back){
-        selectedPlant=s;profileBack=back;articleGeneration++;articleBusy=false;articleStatus="";article=articleStore.read(s.species());open(PROFILE);
+        cancelArticle();selectedPlant=s;profileBack=back;articleStatus="";article=articleStore.read(s.species());open(PROFILE);
     }
     private void externalSource(String url){
         try{
@@ -253,13 +385,14 @@ public final class MainActivity extends Activity {
         space(body,8);
         warning(body,"Nachschlagewerk – nicht der Beweis, dass dein Foto diese Art zeigt. Unbekannte Pflanzen nicht essen oder als Heilmittel verwenden.");
         org.json.JSONObject detail=atlas.profile(s.species());
+        if(detail!=null&&detail.optBoolean("group"))paragraph(body,"Artengruppe – fasst viele ähnliche Kleinarten zusammen; keine genaue Bestimmung.",16,ORANGE);
         String food=detail==null?"UNKNOWN":detail.optString("foodStatus","UNKNOWN");
         if("TOXIC".equals(food))warning(body,"Artinfo: GIFTIG. Nicht verzehren.");
         else{
             LinearLayout status=card(body);
             status.addView(text("Essbarkeit · Artinformation",19,SAND,true));space(status,5);
             paragraph(status,switch(food){
-                case "PARTS" -> "Bestimmte Pflanzenteile werden traditionell als Lebensmittel verwendet. Nur bei fachlich bestätigter Art und geeigneter Verarbeitung.";
+                case "PARTS" -> "Essbare Pflanzenteile sind für diese Art bzw. Gruppe dokumentiert. Welche Teile geeignet sind, steht unter Nutzung und Vorsicht. Nur sicher bestimmte Pflanzen verwenden.";
                 case "PREPARATION" -> "Nur mit geeigneter Verarbeitung. Rohe Teile können schädlich sein; siehe Nutzung und Vorsicht.";
                 default -> "Unbekannt: keine geprüfte Angabe verfügbar. Nicht als essbar einstufen.";
             },15,MUTED);
@@ -324,26 +457,33 @@ public final class MainActivity extends Activity {
                 }).show(),false);
         }
         if(!articleStatus.isEmpty())paragraph(panel,articleStatus,15,ORANGE);
+        if(articleBusy)wideButton(panel,"Online-Abruf abbrechen",()->{cancelArticle();articleStatus="Abruf abgebrochen.";render();},false);
         paragraph(panel,"Online-Anfrage überträgt nur den wissenschaftlichen Artnamen an Wikipedia (neben üblichen Verbindungsdaten), kein Foto, keine Position, keinen Pl@ntNet-Schlüssel.",14,MUTED);
         if(OnlinePlantArticle.taxon(scientific).isEmpty())paragraph(panel,"Für diesen uneindeutigen Taxonnamen ist kein sicherer automatischer Namensabgleich möglich.",14,MUTED);
         else wideButton(panel,articleBusy?"Deutsche Infos werden geladen …":article==null?"Deutsche Online-Infos laden":"Online-Infos aktualisieren",()->{if(!articleBusy)loadArticle(scientific);},article==null);
     }
     private void loadArticle(String scientific){
         if(!PROFILE.equals(page)||selectedPlant==null||!selectedPlant.species().equals(scientific)||articleBusy)return;
-        long token=++articleGeneration;articleBusy=true;articleStatus="Deutsche Beschreibung wird abgerufen …";render();
-        worker.execute(()->{
+        cancelArticle();long token=++articleGeneration;articleBusy=true;articleStatus="Deutsche Beschreibung wird abgerufen …";render();
+        OnlinePlantArticle.Request request=new OnlinePlantArticle.Request();articleRequest=request;
+        articleFuture=articleWorker.submit(()->{
             OnlinePlantArticle.Article answer=null;String status;
             try{
-                answer=OnlinePlantArticle.fetch(scientific);
+                answer=OnlinePlantArticle.fetch(scientific,request);
                 status=answer==null?"Kein eindeutig passender deutschsprachiger Artikel gefunden. Fachquelle oder gezielte Artensuche verwenden.":"Online-Auszug geladen. Bei Bedarf offline speichern.";
             }catch(Exception e){status="Online-Infos derzeit nicht erreichbar. Vorhandene Offline-Daten bleiben erhalten.";}
             OnlinePlantArticle.Article result=answer;String info=status;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing()||token!=articleGeneration)return;
-                articleBusy=false;articleStatus=info;if(result!=null)article=result;
+                articleBusy=false;articleFuture=null;articleRequest=null;articleStatus=info;if(result!=null)article=result;
                 if(PROFILE.equals(page)&&selectedPlant!=null&&selectedPlant.species().equals(scientific))render();
             });
         });
+    }
+    private void cancelArticle(){
+        articleGeneration++;articleBusy=false;
+        if(articleRequest!=null){articleRequest.cancel();articleRequest=null;}
+        if(articleFuture!=null){articleFuture.cancel(true);articleFuture=null;}
     }
     private void about(){
         body.addView(text("Über Rocky Survival",26,SAND,true));space(body,12);

@@ -42,3 +42,9 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [x] Nutzerwunsch deutschsprachiges kompaktes Offline-Lexikon, Volltext online; ein Efeu-Textprofil, belegte Nutzungsstatus für sieben Fachprofile, Suche nach Ganzwort und Dublettenbereinigung, explizite deutsche Online-Auszüge mit speicherbarer Offline-Kopie (max. 512). Kein pauschales Lebensmittelmerkmal aus Modell/Online-Abruf. Weitere geprüfte lokale Arten geplant, möglichst verbreitete heimische Wildpflanzen und gefährliche Verwechslungen zuerst.
 - [x] Playerwechsel auf Media3 wie RMC DivX (lokale private Videos), Bildausgabe Texture/Surface, Vollbild, Zoom, Anpassen/Füllen, Tempo, Lautstärke-/Helligkeitsgesten, Position/Queue und Screen-on. Keine Video-/Packdaten-Migration.
 - [ ] Build #7 und tatsächliche Wiedergabe/i/o/Flugmodus prüfen. LibVLC und PiP nur bei echtem Bedarf und nach Offline-/Lizenzprüfung.
+
+## Paket #8 – einfaches Lexikon für Deutschland
+- [x] #7 Build erfolgreich und Videoplayer am Handy ausdrücklich bestätigt, beide Erkennungswege demonstriert.
+- [x] Standard Alltagsansicht/umschaltbarer Fachmodus, Lebensraumfilter für zehn Startprofile. Löwenzahn und Brombeere als Artengruppen, Kartoffel als Kulturpflanzen-/Nutzungshinweis. Alles weiterhin durchsuchbar, Fachtreffer optional und paginiert. UI-Ladevorgänge in separate Worker, laufende Abfragen abbrechbar.
+- [ ] Nach Verifizierung weitere in Deutschland häufige, quellenbelegte Startprofile systematisch erweitern (Wald, Wiese, Hecken, gefährliche Verwechslungen); eventuell Lernkarten/Quiz auf Wunsch, keine Essentscheidung anhand Foto.
+- [ ] #8 Build und Praxistest. Keine Main- oder Store-Veröffentlichung.

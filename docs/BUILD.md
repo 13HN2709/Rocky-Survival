@@ -52,3 +52,12 @@ Run 52865433942 / Commit b2ad2c8e902a55875d0b62e8daa602f72b440809: SDK erfolgrei
 - [x] RMC Media3 1.9.1 als lokale Java-Activity übernommen, Apache-Text beigefügt; keine Netzwerk-Medienquelle, kein LibVLC oder Session-Service. Library-Berechtigungen ACCESS_NETWORK_STATE und WAKE_LOCK im Manifest entfernt, gleiches abschließendes CI-Manifest-Gate bleibt streng. Media3 APIs/manifest/attrs am offiziellen 1.9.1-Tag kontrolliert.
 - [x] 16 zusätzliche Host-Tests für Playback-Policy, Namenssuche und Online-Artikel-Parser; Gate >=47, keine übersprungenen Tests. APK-Gate: sieben Profile einschließlich Efeu, sechs Bilder, erlaubte typisierte Nutzungshinweise und Media3-Lizenz; bisherige Modell-/Signatur-/Label-/Berechtigungsprüfung unverändert.
 - [ ] Automatisch ausgelöste CI-Resultate und echte Gerätewiedergabe prüfen. Keine echten Geräte-/Netz-/CI-Ergebnisse behaupten, bevor diese vorliegen.
+
+## #7 verifiziert
+- [x] Run 52889173081 / Job 163736703913 / Commit ebf83ef60898512c92433c64d0331ad1b0089b9e, Tree ae458652ca218355d61e98ad60ec98a4a8952c00; tatsächlich grün. 47/47 Tests, ViT-B-Parität 2×, 7.806 Labels, 7.314 Namezeilen/2.878 Modelllabels, 7 Profile / 6 Bilder, signierte APK 0.1.7 API28, Cert c60dfdc891073bc345a1f71a7e7132b14e85d8073a276b97d25eb2f6f473a74a, unveränderte Berechtigungsliste und 16K-Zipalign; [ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/52889173081/artifacts/18298208368) 381516882 Byte, SHA256 e1bcf863da90f1efdd907f0a1ba07dabe0da35c99161ac90ec2f212064f574df, bis 07.01.2027.
+- [x] Videofunktion vom Nutzer am Gerät bestätigt. Kein pauschales Abhaken aller Unterfunktionen.
+
+## #8 Prüfpfad
+- [x] Lexikon-Indexierung und Suche auf dediziertem Worker, Abbruch/Generation, getrennte Online- und Bildworker, Dedupe/Paginierung. Liefern zehn Profile / sechs Fotos / zwei Artengruppen und quellenbelegte Nahrungshinweise einschließlich Kartoffel. 7314/2878 Namens-/Modellabdeckung unverändert.
+- [x] 7 zusätzliche Unit-Tests jetzt >=54: reale Asset-Dateien in Host-JUnit, keine gemockte Angabe von Leitergebnis; Abbruch vor Netz, keine Änderung der Erkennungsengine. APK-Gate verifiziert Alltags-Aliasse und Habitatfelder.
+- [ ] Android-CI, APK-Signatur und Testpaket prüfen. Reale Geräte-Responsivität und aktive Navigation separat testen, keine manuelle CI-Auslösung.

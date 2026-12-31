@@ -19,6 +19,26 @@ final class OnlinePlantArticle {
         String source(){return "https://de.wikipedia.org/w/index.php?oldid="+revision;}
     }
     private OnlinePlantArticle(){}
+    /** Cancellation is cooperative; close an active TLS connection off the UI thread. */
+    static final class Request {
+        private volatile boolean cancelled;
+        private volatile HttpsURLConnection active;
+        void check() throws java.io.InterruptedIOException{
+            if(cancelled||Thread.currentThread().isInterrupted())throw new java.io.InterruptedIOException("Article cancelled");
+        }
+        void attach(HttpsURLConnection connection) throws java.io.InterruptedIOException{
+            active=connection;check();
+        }
+        synchronized void cancel(){
+            if(cancelled)return;cancelled=true;
+            HttpsURLConnection connection=active;
+            if(connection!=null){
+                Thread closer=new Thread(()->{try{connection.disconnect();}catch(RuntimeException ignored){}},"rocky-article-cancel");
+                closer.setDaemon(true);closer.start();
+            }
+        }
+        void clear(){active=null;}
+    }
     static String taxon(String scientific){
         java.util.regex.Matcher m=NAME.matcher(PlantAtlas.normalize(scientific));
         if(!m.matches())return "";
@@ -42,6 +62,9 @@ final class OnlinePlantArticle {
             case "Hederacolchica(KKoch)KKoch" -> "https://www.floraweb.de/php/artenhome.php?name-use-id=30112";
             case "Hederahelixsubsphelix" -> "https://www.floraweb.de/php/artenhome.php?name-use-id=29709";
             case "CyclamenhederifoliumAiton" -> "https://www.floraweb.de/php/artenhome.php?name-use-id=32255";
+            case "TaraxacumsectRuderaliaKirschneretal" -> "https://www.floraweb.de/php/artenhome.php?name-use-id=7477";
+            case "RubussectRubus" -> "https://www.floraweb.de/php/artenhome.php?suchnr=11351";
+            case "SolanumtuberosumL" -> "https://www.floraweb.de/php/artenhome.php?suchnr=7022";
             default -> "";
         };
     }
@@ -62,22 +85,25 @@ final class OnlinePlantArticle {
         if(text.length()>TEXT_CAP)text=text.substring(0,TEXT_CAP)+" …";
         return new Article(PlantAtlas.normalize(scientific),title,text,revision);
     }
-    static Article fetch(String scientific) throws Exception{
+    static Article fetch(String scientific,Request request) throws Exception{
+        request.check();
         HttpsURLConnection connection=(HttpsURLConnection)endpoint(scientific).toURL().openConnection();
         connection.setInstanceFollowRedirects(false);connection.setUseCaches(false);
         connection.setConnectTimeout(10000);connection.setReadTimeout(15000);
         connection.setRequestProperty("Accept","application/json");
         connection.setRequestProperty("User-Agent","RockySurvival/0.1 (https://github.com/13HN2709/Rocky-Survival; German on-demand plant reference)");
         try{
+            request.attach(connection);
             if(connection.getResponseCode()!=200)throw new java.io.IOException("Online reference unavailable");
             try(InputStream in=connection.getInputStream();ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
                 byte[] buffer=new byte[4096];int n;long deadline=System.nanoTime()+25_000_000_000L;
                 while((n=in.read(buffer))!=-1){
-                    if(Thread.currentThread().isInterrupted()||System.nanoTime()>deadline||bytes.size()+n>CAP)throw new java.io.IOException("Reference request limit");
+                    request.check();
+                    if(System.nanoTime()>deadline||bytes.size()+n>CAP)throw new java.io.IOException("Reference request limit");
                     bytes.write(buffer,0,n);
                 }
-                return parse(scientific,bytes.toString("UTF-8"));
+                request.check();return parse(scientific,bytes.toString("UTF-8"));
             }
-        }finally{connection.disconnect();}
+        }finally{request.clear();connection.disconnect();}
     }
 }

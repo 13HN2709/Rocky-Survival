@@ -16,7 +16,14 @@
       "https://floraweb.de/php/artenhome.php?suchnr=814",
       "https://www.bzfe.de/fileadmin/resources/eif/5582_eif_2015_03_04_gesamt.pdf#page=40"
     ],
-    "foodStatus": "PARTS"
+    "foodStatus": "PARTS",
+    "everydayAliases": [
+      "Gänseblümchen",
+      "Gänseblümchen (gewöhnlich)"
+    ],
+    "habitats": [
+      "WIESE"
+    ]
   },
   {
     "scientific": "Plantago lanceolata L.",
@@ -35,7 +42,14 @@
       "https://www.floraweb.de/php/artenhome.php?name-use-id=4320",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/wildkraeuterkueche-mit-dem-spitzwegerich"
     ],
-    "foodStatus": "PARTS"
+    "foodStatus": "PARTS",
+    "everydayAliases": [
+      "Spitzwegerich",
+      "Spitz-Wegerich"
+    ],
+    "habitats": [
+      "WIESE"
+    ]
   },
   {
     "scientific": "Urtica dioica L.",
@@ -55,7 +69,16 @@
       "https://www.bzfe.de/presse/pressemeldungen-archiv/wildkraeuterkueche-mit-der-taubnessel",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/suppenkueche-im-fruehling"
     ],
-    "foodStatus": "PARTS"
+    "foodStatus": "PARTS",
+    "everydayAliases": [
+      "Brennnessel",
+      "Brennessel",
+      "Große Brennnessel"
+    ],
+    "habitats": [
+      "WIESE",
+      "GEHOELZ"
+    ]
   },
   {
     "scientific": "Trifolium pratense L.",
@@ -74,7 +97,15 @@
       "https://www.floraweb.de/php/artenhome.php?suchnr=6057",
       "https://botanik-bochum.de/pflanzenbilder/Trifolium_pratense.htm"
     ],
-    "foodStatus": "UNKNOWN"
+    "foodStatus": "UNKNOWN",
+    "everydayAliases": [
+      "Rotklee",
+      "Wiesenklee",
+      "Wiesen-Klee"
+    ],
+    "habitats": [
+      "WIESE"
+    ]
   },
   {
     "scientific": "Fagus sylvatica L.",
@@ -93,7 +124,15 @@
       "https://www.floraweb.de/php/artenhome.php?suchnr=2357",
       "https://www.bzfe.de/presse/pressemeldungen-archiv/bucheckern-sammeln-und-verarbeiten"
     ],
-    "foodStatus": "PREPARATION"
+    "foodStatus": "PREPARATION",
+    "everydayAliases": [
+      "Rotbuche",
+      "Buche"
+    ],
+    "habitats": [
+      "WALD",
+      "GEHOELZ"
+    ]
   },
   {
     "scientific": "Digitalis purpurea L.",
@@ -112,7 +151,15 @@
       "https://www.floraweb.de/php/artenhome.php?suchnr=1964",
       "https://www.bfr.bund.de/bfr-giftgarten/roter-fingerhut/"
     ],
-    "foodStatus": "TOXIC"
+    "foodStatus": "TOXIC",
+    "everydayAliases": [
+      "Fingerhut",
+      "Roter Fingerhut"
+    ],
+    "habitats": [
+      "WALD",
+      "WIESE"
+    ]
   },
   {
     "scientific": "Hedera helix L.",
@@ -128,6 +175,101 @@
       "https://www.floraweb.de/php/artenhome.php?suchnr=2760",
       "https://www.bfr.bund.de/cm/350/risiko-pflanze-einschaetzung-und-hinweise.pdf#page=23",
       "https://powo.science.kew.org/taxon/90723-1"
+    ],
+    "everydayAliases": [
+      "Efeu",
+      "Gewöhnlicher Efeu",
+      "Gemeiner Efeu"
+    ],
+    "habitats": [
+      "WALD",
+      "GEHOELZ"
+    ]
+  },
+  {
+    "scientific": "Taraxacum sect. Ruderalia Kirschner et al.",
+    "name": "Gewöhnlicher Wiesen-Löwenzahn",
+    "everydayAliases": [
+      "Löwenzahn",
+      "Löwenzahn (gewöhnlich)",
+      "Wiesenlöwenzahn",
+      "Wiesen-Löwenzahn",
+      "Gewöhnlicher Löwenzahn",
+      "Gemeiner Löwenzahn",
+      "Pusteblume",
+      "Kuhblume",
+      "Taraxacum officinale agg.",
+      "Taraxacum officinale"
+    ],
+    "group": true,
+    "genus": "Taraxacum",
+    "family": "Asteraceae",
+    "foodStatus": "PARTS",
+    "traits": "Die vertraute gelb blühende Pusteblume auf Wiesen und Rasen umfasst zahlreiche sehr ähnliche Kleinarten. Typisch sind grundständige, oft tief eingeschnittene Blätter, ein blattloser hohler Blütenstiel und gelbe Blütenköpfe; später bilden sich kugelige Fruchtstände mit Flugschirmchen. Merkmale können variieren.",
+    "habitat": "Wiesen, Weiden, Rasen, Wegränder und nährstoffreiche offene Standorte. Hauptblüte im Frühjahr.",
+    "compare": "Andere Löwenzahn-Gruppen und gelbe Korbblütler können ähnlich aussehen. Die Sammelgruppe ersetzt keine sichere Bestimmung der einzelnen Pflanze oder Kleinart.",
+    "use": "Die Bayerische Landesanstalt für Landwirtschaft und das österreichische Gesundheitsportal beschreiben beim sicher bestimmten gewöhnlichen Löwenzahn unter anderem Blätter und Blüten als Lebensmittel. Nicht anhand eines Fotos oder eines Lexikon-Treffers sammeln oder essen; keine Heilmittelanwendung.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?name-use-id=7477",
+      "https://www.lfl.bayern.de/mam/cms07/iab/dateien/wildkraeuter_l%C3%B6wenzahn_jutta_kotzi.pdf#page=1",
+      "https://www.gesundheit.gv.at/leben/ernaehrung/kraeuter-gewuerze/wildkraeuter/loewenzahn.html"
+    ],
+    "habitats": [
+      "WIESE"
+    ]
+  },
+  {
+    "scientific": "Rubus sect. Rubus",
+    "name": "Wilde Brombeere (Echte Brombeeren)",
+    "everydayAliases": [
+      "Brombeere",
+      "Brombeeren",
+      "Brombeerstrauch",
+      "Wilde Brombeere",
+      "Echte Brombeeren",
+      "Gewöhnliche Brombeere",
+      "Rubus fruticosus agg."
+    ],
+    "group": true,
+    "genus": "Rubus",
+    "family": "Rosaceae",
+    "foodStatus": "PARTS",
+    "traits": "Typische Brombeersträucher besitzen bogig wachsende, häufig bestachelte Triebe und zusammengesetzte, gezähnte Blätter. Aus weißen bis blassrosa Blüten entstehen aus vielen kleinen Steinfrüchten zusammengesetzte Früchte. Die gewöhnlichen wildwachsenden Brombeeren bilden eine artenreiche Gruppe.",
+    "habitat": "Hecken, lichte Waldränder, Gebüsche und offene Standorte. Früchte reifen meist im Sommer bis zum Frühherbst.",
+    "compare": "Andere Rubus-Arten, etwa Kratzbeere und Himbeere, sowie andere Pflanzen mit dunklen Früchten unterscheiden sich zum Teil deutlich. Einzelne dunkle Beeren oder ein Foto reichen nicht zur sicheren Bestimmung.",
+    "use": "ESSBARE PFLANZENTEILE: Das Bundeszentrum für Ernährung beschreibt die reifen Früchte sicher bestimmter Brombeeren als Lebensmittel. Keine Freigabe für unbestimmte Pflanzen, dunkle Beeren anderer Arten oder andere Pflanzenteile.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?suchnr=11351",
+      "https://www.bzfe.de/presse/pressemeldungen-archiv/brombeeren-einzigartiger-geschmack-zum-nulltarif"
+    ],
+    "habitats": [
+      "WALD",
+      "GEHOELZ"
+    ]
+  },
+  {
+    "scientific": "Solanum tuberosum L.",
+    "name": "Kartoffel (Kulturpflanze)",
+    "everydayAliases": [
+      "Kartoffel",
+      "Kartoffeln",
+      "Speisekartoffel",
+      "Erdapfel"
+    ],
+    "habitats": [
+      "KULTUR"
+    ],
+    "genus": "Solanum",
+    "family": "Solanaceae",
+    "foodStatus": "PREPARATION",
+    "traits": "Die Kartoffel ist eine angebaute Nachtschattenpflanze. Unterirdische Sprossknollen dienen als Speicherorgan; oberirdische grüne Pflanzenteile und gegebenenfalls beerenartige Früchte sind nicht als Lebensmittel geeignet.",
+    "habitat": "Kulturpflanze auf Äckern und in Gärten. Keine typische wild zu sammelnde Nahrung.",
+    "compare": "Nicht von einem Knollenfoto auf Art, Sorte oder Unbedenklichkeit schließen. Andere Nachtschattengewächse können giftig sein; keine fremden Äcker oder Gärten beernten.",
+    "use": "ESSBARE PFLANZENTEILE: Nur geeignete, sicher bekannte Speisekartoffelknollen nach normaler Zubereitung. Keine Blätter, Beeren oder Keime essen. BfR: grüne, alte, vertrocknete oder stark keimende Knollen aussortieren; bittere Kartoffelgerichte nicht verzehren. Kochen allein macht ungeeignete Kartoffeln nicht zuverlässig sicher.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?suchnr=7022",
+      "https://www.bfr.bund.de/fragen-und-antworten/thema/fragen-und-antworten-zu-solanin-glykoalkaloiden-in-kartoffeln/",
+      "https://www.bzfe.de/kueche-und-alltag/kochen/how-to-obst-und-gemuese/how-to-kartoffeln/"
     ]
   }
 ]

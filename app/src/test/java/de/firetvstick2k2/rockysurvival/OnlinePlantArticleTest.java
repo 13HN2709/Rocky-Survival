@@ -40,4 +40,11 @@ public class OnlinePlantArticleTest {
         assertEquals("",OnlinePlantArticle.floraWeb("Hedera helix L. subsp. test"));
         assertTrue(OnlinePlantArticle.externalSearch("Hedera helix L.").endsWith("Hedera+helix"));
     }
+
+    @Test public void cancelledRequestStopsBeforeConnection() throws Exception{
+        OnlinePlantArticle.Request r=new OnlinePlantArticle.Request();
+        r.cancel();r.cancel();
+        try{r.check();fail("Cancelled request must not connect");}
+        catch(java.io.InterruptedIOException expected){}
+    }
 }
