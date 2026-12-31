@@ -47,4 +47,11 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [x] #7 Build erfolgreich und Videoplayer am Handy ausdrücklich bestätigt, beide Erkennungswege demonstriert.
 - [x] Standard Alltagsansicht/umschaltbarer Fachmodus, Lebensraumfilter für zehn Startprofile. Löwenzahn und Brombeere als Artengruppen, Kartoffel als Kulturpflanzen-/Nutzungshinweis. Alles weiterhin durchsuchbar, Fachtreffer optional und paginiert. UI-Ladevorgänge in separate Worker, laufende Abfragen abbrechbar.
 - [ ] Nach Verifizierung weitere in Deutschland häufige, quellenbelegte Startprofile systematisch erweitern (Wald, Wiese, Hecken, gefährliche Verwechslungen); eventuell Lernkarten/Quiz auf Wunsch, keine Essentscheidung anhand Foto.
-- [ ] #8 Build und Praxistest. Keine Main- oder Store-Veröffentlichung.
+- [x] #8 Build erfolgreich, 54 Tests, signiertes Testpaket ausgeliefert.
+- [ ] #8 Praxistest. Keine Main- oder Store-Veröffentlichung.
+
+## Paket #9 – Outdoor-Wissen und Outdoor-Küche
+- [x] Nutzerwunsch praktische Tipps/Tricks und einfache Gerichte mit wenigen Zutaten (31.12.2026). 19 offline mitgelieferte Artikel in sieben Themenbereichen; fünf einfache Rezeptbeispiele. Zutaten, Zubereitung, Praxistipp, Sicherheitsgrenze, Quellen pro Artikel. Kein Fremdtext/Werbeinhalt übernommen.
+- [x] Kategorieübersicht, lokale Stichwortsuche, dauerhafte lokale Merkliste, direkter Notruf-Info-Einstieg (kein Anruf), Detailseiten mit Rücknavigation und Rotation. Quellen nur auf expliziten Klick im Browser. Keine neue Berechtigung oder Netzwerk-/Hintergrundfunktion.
+- [ ] #9 CI und Gerätetest. Sprach-/Lesbarkeit, Kategorien, Suche, Merkliste über Neustart, Detail-Rücknavigation, Flugmodus, vorsichtige realistische Küchenpraxis.
+- [ ] Weitere Ausbauschritte: illustrierte Tarp-Aufbauformen und nicht lebenssichernde Alltagsknoten (fachlich prüfen); Ausrüstung Gewicht/Notiz/Kapazität; Kompass mit Sensorfehler/Kalibrierung, Offline-Karte und Positionsnotiz; Erste-Hilfe-Kurzinfos aus DRK/DGUV; weitere lokale Rezepte/Videoorganisation. Eigenständige Arbeitspakete, keine automatische Verzehrfreigabe bzw. Dosierungs-/Versorgungsgarantie.

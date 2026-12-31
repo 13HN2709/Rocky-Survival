@@ -61,3 +61,11 @@ Run 52865433942 / Commit b2ad2c8e902a55875d0b62e8daa602f72b440809: SDK erfolgrei
 - [x] Lexikon-Indexierung und Suche auf dediziertem Worker, Abbruch/Generation, getrennte Online- und Bildworker, Dedupe/Paginierung. Liefern zehn Profile / sechs Fotos / zwei Artengruppen und quellenbelegte Nahrungshinweise einschließlich Kartoffel. 7314/2878 Namens-/Modellabdeckung unverändert.
 - [x] 7 zusätzliche Unit-Tests jetzt >=54: reale Asset-Dateien in Host-JUnit, keine gemockte Angabe von Leitergebnis; Abbruch vor Netz, keine Änderung der Erkennungsengine. APK-Gate verifiziert Alltags-Aliasse und Habitatfelder.
 - [ ] Android-CI, APK-Signatur und Testpaket prüfen. Reale Geräte-Responsivität und aktive Navigation separat testen, keine manuelle CI-Auslösung.
+
+## #8 verifiziert
+
+- [x] #8: Run 52900437920 / Job 163773660789, Commit 08145cf5d79817f07015422870982ee87c794798, Tree 1ca766b5e34edd17de9306b85defb3256a9af1de; tatsächlich grün. 54 Unit-Tests, zwei numerische Teacher-Paritätsvergleiche, 10 Profile / 6 Fotos / 2 Gruppen, 7.314 Namenszeilen / 2.878 Modelllabels, API28/0.1.8, signierte APK, unveränderte Berechtigungsliste und 16K-Zipalign. Cert c60dfdc891073bc345a1f71a7e7132b14e85d8073a276b97d25eb2f6f473a74a. [Testpaket](https://github.com/13HN2709/Rocky-Survival/actions/runs/52900437920/artifacts/18303366455) 381531700 Byte, SHA256 a6c53c98f24b513f4448427598c95e36adf84fcf3797bbc10ca5b52e0593b696; ausgeliefert 31.12.2026. Geräteprüfung offen.
+
+## #9 Prüfpfad
+- [x] 8 neue Unit-Tests in OutdoorGuideTest, Gate mindestens 62; statische Java-Sammlungs-/Filter-/Navigationsprüfung. Ratgebertexte im Code vollständig offline, keine zusätzliche Modell- oder Bilddatei. Bisherige APK-Asset-, Signatur-, Teacher- und Manifest-Gates unverändert.
+- [ ] Android-CI und Artefakt nach automatischer Auslösung prüfen. Kein manuell ausgelöster Build. Gerätetest über Menü, Detail, Suche, Merklistenpersistenz, Rotation und Flugmodus; Rezepte nicht durch automatisierte Tests praktisch validiert.

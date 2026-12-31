@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
     private static final int BG=0xff101d17, PANEL=0xff23362a, OLIVE=0xff4a603d, SAND=0xffeadcc0,
             MUTED=0xffbdc8b3, ORANGE=0xffffb46b, RED=0xffffb4a8, WARNING=0xff3d2422;
     private static final int PICK_PHOTO=4101, CAMERA=4102, PICK_VIDEO=4103;
-    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide";
+    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide", GUIDE_DETAIL="guide_detail";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final ExecutorService atlasWorker=Executors.newSingleThreadExecutor();
     private final ExecutorService articleWorker=Executors.newSingleThreadExecutor();
@@ -71,6 +71,9 @@ public final class MainActivity extends Activity {
     private PlantEngine.Suggestion selectedPlant;
     private String profileBack=ATLAS, atlasQuery="";
     private File pendingConsentFile;
+    private OutdoorGuide.Category guideCategory;
+    private String guideQuery="",guideArticleId="";
+    private boolean guideFavoritesOnly;
     private boolean importingVideo=false;
     private PackingStore.Plan plan;
     private LinearLayout body;
@@ -91,6 +94,11 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         if(state!=null){
             page=state.getString("page",HOME);if("player".equals(page))page=VIDEOS;if(PROFILE.equals(page))page=ATLAS;if("settings".equals(page))page=SETTINGS;
+            guideCategory=OutdoorGuide.Category.fromKey(state.getString("guideCategory"));
+            guideQuery=state.getString("guideQuery","");
+            guideArticleId=state.getString("guideArticleId","");
+            guideFavoritesOnly=state.getBoolean("guideFavoritesOnly",false);
+            if(GUIDE_DETAIL.equals(page)&&OutdoorGuide.find(guideArticleId)==null)page=GUIDE;
             String savedPhotoMode=state.getString("photoMode");
             if(savedPhotoMode!=null){photoModeAtSelection=PlantRecognitionMode.fromSaved(savedPhotoMode);photoDirectAtSelection=state.getBoolean("photoDirect",false);}
             String path=state.getString("cameraFile");
@@ -116,6 +124,9 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);out.putString("page",page);
+        if(guideCategory!=null)out.putString("guideCategory",guideCategory.name());
+        out.putString("guideQuery",guideQuery);out.putString("guideArticleId",guideArticleId);
+        out.putBoolean("guideFavoritesOnly",guideFavoritesOnly);
         if(cameraFile!=null)out.putString("cameraFile",cameraFile.getAbsolutePath());
         if(photoModeAtSelection!=null){out.putString("photoMode",photoModeAtSelection.name());out.putBoolean("photoDirect",photoDirectAtSelection);}
     }
@@ -132,6 +143,7 @@ public final class MainActivity extends Activity {
         cancelAtlasSearch();cancelArticle();atlasWorker.shutdownNow();articleWorker.shutdownNow();imageWorker.shutdownNow();imageCache.evictAll();worker.shutdownNow();super.onDestroy();
     }
     @Override public void onBackPressed(){
+        if(GUIDE_DETAIL.equals(page)){open(GUIDE);return;}
         if(PROFILE.equals(page)){open(profileBack);return;}
         if(RECOGNITION.equals(page)){open(SETTINGS);return;}
         if(!HOME.equals(page)){open(HOME);}else super.onBackPressed();
@@ -212,6 +224,7 @@ public final class MainActivity extends Activity {
             case ATLAS -> atlasPage();
             case PROFILE -> profilePage();
             case GUIDE -> guidePage();
+            case GUIDE_DETAIL -> guideDetail();
             case PACK -> pack();
             case EQUIPMENT -> equipment();
             case ABOUT -> about();
@@ -264,6 +277,7 @@ public final class MainActivity extends Activity {
         wideButton(hero,"Menü öffnen",()->navigationMenu(),true);
         wideButton(body,"Pflanzenkamera",()->open(PLANT),false);
         wideButton(body,"Pflanzenatlas",()->open(ATLAS),false);
+        wideButton(body,"Outdoor-Wissen & Rezepte",()->open(GUIDE),false);
     }
     private void settingsHome(){
         body.addView(text("Einstellungen",26,SAND,true));space(body,12);
@@ -271,13 +285,85 @@ public final class MainActivity extends Activity {
         wideButton(c,"Pflanzenerkennung",()->open(RECOGNITION),true);
         wideButton(body,"Über Rocky Survival / Datenquellen",()->open(ABOUT),false);
     }
+    private java.util.Set<String> guideFavorites(){
+        return new java.util.HashSet<>(getSharedPreferences("outdoor-guide-v1",MODE_PRIVATE)
+                .getStringSet("favorites",java.util.Collections.emptySet()));
+    }
+    private void toggleGuideFavorite(String id){
+        if(OutdoorGuide.find(id)==null)return;
+        java.util.Set<String> next=guideFavorites();
+        if(!next.remove(id))next.add(id);
+        getSharedPreferences("outdoor-guide-v1",MODE_PRIVATE).edit().putStringSet("favorites",next).apply();
+        render();
+    }
+    private void openGuideEntry(String id){
+        if(OutdoorGuide.find(id)==null)return;
+        guideArticleId=id;open(GUIDE_DETAIL);
+    }
     private void guidePage(){
-        body.addView(text("Outdoor-Wissen",26,SAND,true));space(body,10);
-        wideButton(body,"Pflanzenatlas",()->open(ATLAS),true);
-        LinearLayout c=card(body);cardTitle(c,"In Vorbereitung","Die folgenden Bereiche erhalten später fachlich geprüfte Offline-Inhalte.");
-        for(String label:new String[]{"Tarp, Knoten und Unterschlupf","Wasser und Verpflegung","Orientierung und Karten","Erste Hilfe und Notfallinformation"}){
-            paragraph(c,"· "+label,16,MUTED);space(c,6);
+        body.addView(text("Outdoor-Wissen",26,SAND,true));space(body,8);
+        paragraph(body,OutdoorGuide.all().size()+" Praxistipps & Rezepte · vollständig offline lesbar",16,ORANGE);space(body,8);
+        wideButton(body,"Notruf 112 · Info",()->openGuideEntry("notruf"),true);
+        EditText query=input(guideQuery,false,120);query.setHint("z. B. Tarp, Wasser, Pfannenbrot");query.setSingleLine(true);
+        query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);body.addView(query);
+        Runnable submit=()->{
+            guideQuery=query.getText().toString().trim();
+            android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+            if(keyboard!=null)keyboard.hideSoftInputFromWindow(query.getWindowToken(),0);
+            render();
+        };
+        query.setOnEditorActionListener((v,id,event)->{if(id==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){submit.run();return true;}return false;});
+        wideButton(body,"Suchen",submit,true);
+        wideButton(body,guideFavoritesOnly?"★ Merkliste · EIN":"☆ Merkliste anzeigen",()->{
+            guideFavoritesOnly=!guideFavoritesOnly;
+            if(guideFavoritesOnly){guideCategory=null;guideQuery="";}
+            render();
+        },false);
+        if(guideCategory!=null||!guideQuery.isEmpty()||guideFavoritesOnly){
+            wideButton(body,"Alle Themen",()->{guideCategory=null;guideQuery="";guideFavoritesOnly=false;render();},false);
         }
+        java.util.Set<String> favorites=guideFavorites();
+        if(guideCategory==null&&guideQuery.isEmpty()&&!guideFavoritesOnly){
+            for(OutdoorGuide.Category category:OutdoorGuide.Category.values()){
+                int size=OutdoorGuide.search("",category,favorites,false).size();
+                wideButton(body,category.label+" · "+size,()->{guideCategory=category;render();},false);
+            }
+            wideButton(body,"Pflanzenatlas",()->open(ATLAS),false);
+            paragraph(body,"Wissensstand: "+OutdoorGuide.REVIEW_DATE+". Eigenständige Kurztexte mit Quellen; örtliche Regeln, Wetterwarnungen und Herstelleranleitungen beachten.",14,MUTED);
+            return;
+        }
+        List<OutdoorGuide.Entry> entries=OutdoorGuide.search(guideQuery,guideCategory,favorites,guideFavoritesOnly);
+        String heading=guideFavoritesOnly?"Merkliste":guideCategory==null?"Suchergebnisse":guideCategory.label;
+        body.addView(text(heading+" · "+entries.size(),20,SAND,true));space(body,8);
+        if(entries.isEmpty()){
+            paragraph(body,guideFavoritesOnly?"Noch keine passenden gemerkten Tipps.":"Keine passenden Tipps. Suche ändern oder alle Themen öffnen.",16,MUTED);
+        }
+        for(OutdoorGuide.Entry e:entries){
+            LinearLayout c=card(body);
+            cardTitle(c,(favorites.contains(e.id())?"★ ":"")+e.title(),e.preview());
+            paragraph(c,e.category().label,14,ORANGE);space(c,6);
+            wideButton(c,"Lesen",()->openGuideEntry(e.id()),false);
+        }
+    }
+    private void guideDetail(){
+        OutdoorGuide.Entry e=OutdoorGuide.find(guideArticleId);
+        if(e==null){open(GUIDE);return;}
+        body.addView(text(e.title(),26,SAND,true));space(body,6);
+        paragraph(body,e.category().label+" · Offline",15,ORANGE);space(body,8);
+        paragraph(body,e.preview(),17,SAND);space(body,10);
+        wideButton(body,"Zurück zu Outdoor-Wissen",()->open(GUIDE),false);
+        wideButton(body,guideFavorites().contains(e.id())?"★ Aus Merkliste entfernen":"☆ Merken",()->toggleGuideFavorite(e.id()),false);
+        warning(body,e.caution());
+        LinearLayout c=card(body);
+        c.addView(text(e.category()==OutdoorGuide.Category.COOK?"Zutaten & Zubereitung":"Schritt für Schritt",21,SAND,true));space(c,7);
+        int i=0;for(String step:e.steps()){
+            paragraph(c,(++i)+". "+step,17,SAND);space(c,8);
+        }
+        LinearLayout tip=card(body);cardTitle(tip,"Rockys Praxistipp",e.tip());
+        LinearLayout sourceCard=card(body);cardTitle(sourceCard,"Quellen & Hinweise","Wissensstand "+OutdoorGuide.REVIEW_DATE+" · Eigene Kurztexte und Rezeptbeispiele. Links öffnen nur auf deinen Wunsch den Browser (online).");
+        for(OutdoorGuide.Source s:e.sources())wideButton(sourceCard,s.title()+" (online)",()->externalSource(s.url()),false);
+        if(e.category()==OutdoorGuide.Category.COOK)paragraph(body,"Portionsangaben sind Rezeptbeispiele, keine Bedarfs- oder Notrationsberechnung. Örtliche Feuerverbote und sichere Kochbedingungen beachten.",15,MUTED);
+        wideButton(body,"Zurück zu Outdoor-Wissen",()->open(GUIDE),true);
     }
     private static String habitatLabel(String habitat){
         return switch(habitat){case "WALD"->"Wald";case "WIESE"->"Wiese und Weg";case "GEHOELZ"->"Sträucher und Gehölze";case "GIFTIG"->"Giftpflanzen";case "KULTUR"->"Kulturpflanzen";default->"Alle";};
@@ -487,7 +573,7 @@ public final class MainActivity extends Activity {
     }
     private void about(){
         body.addView(text("Über Rocky Survival",26,SAND,true));space(body,12);
-        paragraph(body,"Entwicklungsstand: Lokale Pflanzenvorschläge, freiwillige Online-Erkennung, ein erster Pflanzenatlas, individuelle Packlisten und eigene Videos. Weitere Outdoor-Module sind in Vorbereitung.",17,SAND);
+        paragraph(body,"Entwicklungsstand: Lokale Pflanzenvorschläge, freiwillige Online-Erkennung, ein erster Pflanzenatlas, individuelle Packlisten und eigene Videos sowie ein Offline-Outdoor-Ratgeber mit 19 Tipps und Rezepten. Weitere Module sind in Vorbereitung.",17,SAND);
         space(body,12);
         paragraph(body,"Pl@ntNet ViT-B (PlantCLEF 2024), Apache-2.0; 7.806 Klassen, vollständig lokal. Deutscher Feldvergleich mit kleiner Stichprobe, keine allgemeine Genauigkeitsgarantie. MobileNet ist nicht mehr enthalten.",16,MUTED);
         space(body,8);paragraph(body,"ONNX Runtime für Android, Microsoft / MIT License.",16,MUTED);

@@ -35,3 +35,30 @@ Atlas-Beispiel Rotbuche: [Bundeszentrum für Ernährung, Bucheckern sammeln und 
 Frühere Abschnitte halten #3–#5 historisch fest. Neu gilt: ViT-B ist der alleinige lokale Modellpfad; MobileNet-Gewichte werden weder heruntergeladen noch verpackt. Gepinnte kanonische Labeldatei wird wie im unabhängig qualifizierten Teacher-Export geprüft. Online-Optionen bleiben freiwillig; standardmäßig Einzelzustimmung, direkter Versand nur nach explizitem lokal gespeicherten Opt-in, exakt nach einer Kamera-/Galerieauswahl im bewusst gewählten Online-Modus. Kein Netz bei Offline, Start, Moduswechsel, Atlas-Suche oder Abbruch. Lese neu eingegebenen Schlüssel niemals im UI aus; Schlüsseländerung/löschen widerruft Direktzustimmung.
 
 Die lokal mitgelieferte Namensliste und Quelleninformationen: [SOURCES.txt](../app/src/main/assets/atlas/SOURCES.txt). Namensdaten CC BY 4.0, kein neu erfundener Name; fachliche Steckbriefe sind eigene Zusammenfassungen aus BfN/BfR/BZfE bzw. Botanischem Verein, Bildlizenzen jeweils separat im Atlas. Historische Rote Liste Deutschland 2018 ist nicht der aktuelle gesetzliche Schutzstatus. Weder Bild noch Name noch Steckbrief bestätigt die fotografierte Pflanze oder erlaubt Verzehr/Heilmittelnutzung. Keine fremden Nutzerfotos im öffentlichen Repository.
+
+## Outdoor-Ratgeber #9 (31.12.2026)
+19 eigene deutschsprachige Kurztexte, darunter fünf selbst formulierte Portions-/Zubereitungsbeispiele. Quellen und jeweilige Grenzen sind im Artikel lokal sichtbar. Bei Fachquellen werden Fakten sinngemäß wiedergegeben, kein vollständiger Text/Rezeptebuch/Foto übernommen. Die Informationen sind keine live aktualisierten Warnungen, keine individuelle Bedarfsermittlung und keine medizinische Ausbildung; Empfehlungen an örtliche Regeln und Produktanleitungen anpassen. Notruf-Hinweis löst selbst keinen Anruf aus. Wasseraufbereitung richtet sich nach CDC-Quellen mit Grenzen chemisch belasteten Wassers, keine improvisierten Desinfektionsdosen. Kocher/Grill/Glut niemals in Zelt, Tarp-Unterstand, Fahrzeug oder geschlossenen Räumen. Keine Waldbrand-/Feuerfreigabe. Rohes Mehl/Teig und ungegarte Hülsenfrüchte nicht essen; geeignete, sicher bekannte Lebensmittel und Trinkwasser verwenden. Rezeptmengen sind nicht auf Ernährungsversorgung ausgelegt, keine Wildpflanzen-, Foto- oder Heilmittelentscheidung. Sachinformationen nicht als fachlich freigegebene Behandlung oder praktisch getestetes Rezept ausgeben.
+
+### Quellenstand 31.12.2026
+- [DAV · Sichere Wanderungen](https://www.alpenverein.de/artikel/bergwandern-10-dav-empfehlungen_e09a9e41-9785-4aa2-94fb-a2a8f960909b)
+- [DAV · Ausrüstung beim Bergwandern](https://www.alpenverein.de/artikel/ausruestung-beim-bergwandern_54393172-b5e7-42fa-b84e-1525920a0ba0)
+- [DAV · Tourenplanung](https://www.alpenverein.de/artikel/das-ist-tourenplanung_82118fe9-ae5f-4fec-9dcf-36e8241cac25)
+- [DAV · Wandern mit App](https://www.alpenverein.de/artikel/wandern-mit-app-verlasslich-oder-nicht_5c9291bd-19e9-4cc2-ac0a-86b72aa40607)
+- [Decathlon · Zeltaufbau (Herstellerhinweise)](https://www.decathlon.de/c/disc/anleitung-zum-zeltaufbau_fc9282a5-4fa2-4259-b460-b325e56414cc)
+- [Decathlon · Tarp-Pflege und Aufbau (Herstellerhinweise)](https://support.decathlon.de/tarp-schutzplane-instandhalten-und-reparieren)
+- [BBK · Verhalten bei Sturm, Gewitter und Hagel](https://www.bbk.bund.de/DE/Service/LeichteSprache/LS-Ratgeber/Naturgefahren/Sturm-Gewitter-Hagel/sturm-gewitter-hagel_node.html)
+- [BBK · Nach einem Unwetter](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/_documents/unwetter-danach_dossier3.html)
+- [Wald und Holz NRW · Miteinander im Wald](https://www.wald-und-holz.nrw.de/fileadmin/Publikationen/Informationsmaterial/Information_EUS-Miteinander-Wald.pdf)
+- [CDC · Wasseraufbereitung unterwegs (englisch)](https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html)
+- [CDC · Wasser im Notfall (englisch)](https://www.cdc.gov/water-emergency/about/)
+- [BfR · Kohlenmonoxid-Gefahr](https://www.bfr.bund.de/presseinformation/kohlenmonoxid-unsichtbare-gefahr-beim-heizen-mit-holz/)
+- [BfR · Grillen nur im Freien](https://www.bfr.bund.de/presseinformation/grillen-eine-sommerfreude-nur-fuer-den-aussenbereich/)
+- [DRK · Notruf 112](https://www.kv-nr.drk.de/angebote/erste-hilfe/kleiner-lebensretter/notruf-112.html)
+- [BBK · Essen und Trinken bevorraten](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Bevorraten/bevorraten.html)
+- [BBK · Stromausfall](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html)
+- [BZfE · Gut essen im Campingurlaub](https://www.bzfe.de/presse/pressemeldungen-archiv/gut-essen-im-campingurlaub)
+- [BfR · Mehl und roher Teig](https://www.bfr.bund.de/fragen-und-antworten/thema/escherichia-coli-in-mehl-und-teig-was-ist-wichtig-fuer-einen-genuss-ohne-reue/)
+- [BfR · Lebensmittelinfektionen vermeiden](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden)
+- [BZfE · Hülsenfrüchte zubereiten](https://www.bzfe.de/kueche-und-alltag/vom-acker-bis-zum-teller/huelsenfruechte/huelsenfruechte-vom-einkauf-in-die-kueche)
+- [BZfE · Rote und gelbe Linsen](https://www.bzfe.de/presse/pressemeldungen-archiv/rote-und-gelbe-linsen)
+- [BBK · Notfallkochbuch](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/Kochen-ohne-Strom/kochen-ohne-strom_node.html)
