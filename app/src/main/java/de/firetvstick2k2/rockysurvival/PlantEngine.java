@@ -26,7 +26,9 @@ public final class PlantEngine {
     private static final String LABEL_SHA="1226fcbab5441062429cb7e332b89e657b4f15757f0d28a6db6787584c024c41";
     private static final long MODEL_SIZE=79237195L;
     private static final String ROOT="plantnet/";
-    public record Suggestion(String species,String genus,String family,double score) {}
+    public record Suggestion(String species,String genus,String family,double score,String commonName) {
+        public Suggestion(String species,String genus,String family,double score){this(species,genus,family,score,"");}
+    }
     private PlantEngine(){}
 
     private static String hex(byte[] value){

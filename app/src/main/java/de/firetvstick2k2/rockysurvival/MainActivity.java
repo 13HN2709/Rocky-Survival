@@ -40,10 +40,13 @@ public final class MainActivity extends Activity {
     private static final int BG=0xff101d17, PANEL=0xff23362a, OLIVE=0xff4a603d, SAND=0xffeadcc0,
             MUTED=0xffbdc8b3, ORANGE=0xffffb46b, RED=0xffffb4a8, WARNING=0xff3d2422;
     private static final int PICK_PHOTO=4101, CAMERA=4102, PICK_VIDEO=4103;
-    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", PLAYER="player";
+    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", PLAYER="player", SETTINGS="settings";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private PackingStore packing;
     private VideoStore videos;
+    private PlantRecognitionSettings recognition;
+    private PlantRecognitionMode resultMode=PlantRecognitionMode.OFFLINE;
+    private File pendingConsentFile;
     private VideoStore.Entry selectedVideo;
     private android.widget.VideoView playing;
     private boolean importingVideo=false;
@@ -57,7 +60,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        packing=new PackingStore(this);videos=new VideoStore(this);
+        packing=new PackingStore(this);videos=new VideoStore(this);recognition=new PlantRecognitionSettings(this);
         plan=packing.load(packing.selected());
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
@@ -80,6 +83,7 @@ public final class MainActivity extends Activity {
         if(cameraFile!=null)out.putString("cameraFile",cameraFile.getAbsolutePath());
     }
     @Override protected void onDestroy(){
+        if(pendingConsentFile!=null){pendingConsentFile.delete();pendingConsentFile=null;}
         stopPlayer();worker.shutdownNow();super.onDestroy();
     }
     @Override protected void onPause(){
@@ -148,7 +152,8 @@ public final class MainActivity extends Activity {
         LinearLayout title=column();title.setPadding(dp(8),0,dp(8),0);
         title.addView(text("ROCKY SURVIVAL",21,SAND,true));title.addView(text("OUTDOOR  ·  TAG X",12,MUTED,true));
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        TextView badge=text("OFFLINE",12,ORANGE,true);badge.setPadding(dp(8),dp(7),dp(8),dp(7));badge.setBackground(shape(PANEL,OLIVE,10));
+        boolean onlinePage=(PLANT.equals(page)||SETTINGS.equals(page))&&recognition.mode().isOnline();
+        TextView badge=text(onlinePage?"ONLINE":"OFFLINE",12,ORANGE,true);badge.setPadding(dp(8),dp(7),dp(8),dp(7));badge.setBackground(shape(PANEL,OLIVE,10));
         header.addView(badge);base.addView(header);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
         body=column();body.setPadding(0,dp(6),0,dp(22));scroll.addView(body);base.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -156,6 +161,7 @@ public final class MainActivity extends Activity {
         base.requestApplyInsets();
         switch(page){
             case PLANT -> plants();
+            case SETTINGS -> recognitionSettings();
             case PACK -> pack();
             case EQUIPMENT -> equipment();
             case ABOUT -> about();
@@ -167,10 +173,11 @@ public final class MainActivity extends Activity {
     private void home(){
         LinearLayout hero=card(body);
         hero.addView(text("Draußen vorbereitet.",28,SAND,true));
-        space(hero,6);paragraph(hero,"Dein Begleiter für Natur, Camping und Notfallvorsorge. Alles auf diesem Gerät.",17,MUTED);
-        space(hero,8);paragraph(hero,"Keine Anmeldung · keine Internetverbindung erforderlich",14,ORANGE);
-        LinearLayout plants=card(body);cardTitle(plants,"🌿  Pflanzen erkennen","Ein Foto auswerten, bis zu fünf mögliche Arten ansehen. Wissenschaftliche Namen aus 7.806 Modellklassen.");
+        space(hero,6);paragraph(hero,"Dein Begleiter für Natur, Camping und Notfallvorsorge. Offline nutzbar; Online-Pflanzenerkennung freiwillig.",17,MUTED);
+        space(hero,8);paragraph(hero,"Offline ohne Anmeldung oder Internetverbindung",14,ORANGE);
+        LinearLayout plants=card(body);cardTitle(plants,"🌿  Pflanzen erkennen","Ein Foto auswerten, bis zu fünf mögliche Arten ansehen. Offline-Modell oder bewusst gewählter Online-Dienst.");
         wideButton(plants,"Pflanzenkamera öffnen",()->open(PLANT),true);
+        wideButton(plants,"⚙ Einstellungen · Pflanzenerkennung",()->open(SETTINGS),false);
         LinearLayout gear=card(body);cardTitle(gear,"🎒  Packlisten & Equipment","Personen, Tage, Ausrüstung, Bestand und fehlende Teile.");
         wideButton(gear,"Packliste öffnen",()->open(PACK),true);
         wideButton(gear,"Mein Equipment",()->open(EQUIPMENT),false);
@@ -191,7 +198,7 @@ public final class MainActivity extends Activity {
         wideButton(body,"Modell-Lizenz ansehen",()->showAssetText("plantnet/LICENSE","Pl@ntNet · Apache-2.0"),false);
         wideButton(body,"ONNX Runtime Lizenz",()->showAssetText("plantnet/ort-LICENSE","ONNX Runtime · MIT"),false);
         warning(body,"Keine Verzehrfreigabe. Die Artvorschläge sind nicht sicher und ersetzen keine fachliche Bestimmung. Unbekannte oder nicht trainierte Arten können falsch zugeordnet werden.");
-        paragraph(body,"Fotos: lokale Auswertung, keine Übertragung aus der App. Packlisten, Bestand und importierte Videokopien bleiben in der privaten App-Speicherung; bei Deinstallation werden diese gelöscht. Originaldateien bleiben unverändert.",16,MUTED);
+        paragraph(body,"Fotos: Offline-Modell verarbeitet lokal. Nur im ausdrücklich gewählten Online-Modus und nach einzelner Bestätigung wird ein neu codiertes Pflanzenfoto über HTTPS an Pl@ntNet gesendet. Keine Standort-/EXIF-Daten. Persönlicher API-Key im Android-Keystore geschützt. Packlisten, Bestand und Videokopien bleiben lokal; Deinstallation löscht App-Daten. Originale bleiben unverändert.",16,MUTED);
     }
     private void showAssetText(String path,String title){
         try(java.io.InputStream in=getAssets().open(path);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
@@ -203,19 +210,25 @@ public final class MainActivity extends Activity {
         body.addView(text("Pflanzenkamera",26,SAND,true));
         space(body,8);
         warning(body,"NICHT anhand eines Fotos essen oder als Heilmittel verwenden. Auch sehr hohe Modellwerte können falsch sein. Fachliche Bestimmung erforderlich.");
-        paragraph(body,"Erkennung ausschließlich auf dem Gerät. Fotografiere eine einzelne Pflanze möglichst mit Blüte und Blatt. Jeder Vorschlag ist unbestätigt.",16,MUTED);
+        PlantRecognitionMode chosen=recognition.mode();
+        paragraph(body,chosen.isOnline()?"Online-Modus ausgewählt. Ein Foto wird erst nach gesonderter Bestätigung an Pl@ntNet gesendet.":"Erkennung ausschließlich auf dem Gerät.",16,MUTED);
+        paragraph(body,"Fotografiere eine einzelne Pflanze möglichst mit Blüte und Blatt. Jeder Vorschlag ist unbestätigt.",16,MUTED);
+        space(body,8);wideButton(body,"Modus: "+chosen.label,()->open(SETTINGS),false);
         space(body,12);
         wideButton(body,busy?"Auswertung läuft …":"Foto aufnehmen",()->{if(!busy)capture();},true);
         wideButton(body,"Foto aus Galerie wählen",()->{if(!busy)pick();},false);
         paragraph(body,plantStatus,16,ORANGE);
         space(body,12);
         if(!plantResults.isEmpty()){
-            paragraph(body,"Fünf mögliche Arten · Modellwerte, keine sichere Bestimmung",15,MUTED);space(body,8);
+            paragraph(body,"Quelle: "+resultMode.label+" · "+plantResults.size()+" mögliche Arten, keine sichere Bestimmung",15,MUTED);space(body,8);
+            double first=plantResults.get(0).score(),second=plantResults.size()>1?plantResults.get(1).score():0;
+            if(PlantRecognitionMode.unclear(first,second))warning(body,"Keine eindeutige Artzuordnung. Die Vorschläge haben einen niedrigen oder sehr ähnlichen Modellwert. Weitere Merkmale fachlich vergleichen.");
             int i=0;
             for(PlantEngine.Suggestion s:plantResults){
                 LinearLayout c=card(body);c.addView(text((++i)+". "+s.species(),19,SAND,true));space(c,4);
+                if(!s.commonName().isEmpty())paragraph(c,"Trivialname (Anbieter): "+s.commonName(),16,SAND);
                 paragraph(c,"Gattung: "+s.genus()+"  ·  Familie: "+s.family(),15,MUTED);
-                space(c,5);paragraph(c,String.format(Locale.GERMAN,"Modellwert %.1f %%",100*s.score()),16,ORANGE);
+                space(c,5);paragraph(c,String.format(Locale.GERMAN,resultMode.isOnline()?"Anbieterwert %.1f %%":"Modellwert %.1f %%",100*s.score()),16,ORANGE);
                 paragraph(c,"Unbestätigt  ·  keine Essbarkeitsaussage",14,RED);
             }
         }
@@ -252,18 +265,98 @@ public final class MainActivity extends Activity {
             }else cleanupCapture();
         }
     }
+    private void recognitionSettings(){
+        body.addView(text("Einstellungen · Pflanzenerkennung",25,SAND,true));space(body,10);
+        paragraph(body,"Wähle die Erkennungsquelle. Offline ist Standard und braucht keinen Schlüssel. Online-Anfragen sind freiwillig; keine automatische Übertragung oder Umschaltung.",16,MUTED);space(body,10);
+        for(PlantRecognitionMode mode:PlantRecognitionMode.values()){
+            LinearLayout c=card(body);
+            boolean selected=recognition.mode()==mode;
+            c.addView(text((selected?"✓  ":"")+mode.label,19,SAND,true));
+            if(mode==PlantRecognitionMode.OFFLINE)paragraph(c,"7.806 Modellklassen · immer lokal, kein Internet nötig. Kein geprüftes Deutschland-Spezialmodell.",15,MUTED);
+            else if(mode.regionalRecommendation)paragraph(c,"🇩🇪 Regionale Online-Auswahl für deutsche Wildpflanzen · Pl@ntNet Mitteleuropa. Empfehlung zur Region, keine Garantie der Artgenauigkeit.",15,ORANGE);
+            else paragraph(c,"Weltweite Online-Auswahl, z. B. für nicht heimische Pflanzen.",15,MUTED);
+            wideButton(c,selected?"Ausgewählt":"Auswählen",()->selectRecognitionMode(mode),selected);
+        }
+        LinearLayout keyCard=card(body);cardTitle(keyCard,"Pl@ntNet API","Persönlicher Schlüssel; nur lokal verschlüsselt gespeichert und bei bestätigter Online-Anfrage verwendet.");
+        paragraph(keyCard,recognition.hasKey()?"Schlüssel hinterlegt (nicht angezeigt)":"Kein API-Schlüssel hinterlegt",16,recognition.hasKey()?ORANGE:MUTED);
+        space(keyCard,8);wideButton(keyCard,recognition.hasKey()?"Schlüssel ersetzen":"API-Schlüssel eingeben",()->editApiKey(),false);
+        if(recognition.hasKey())wideButton(keyCard,"Schlüssel löschen / zurück zu Offline",()->deleteApiKey(),false);
+        paragraph(keyCard,"Kostenloser Tarif laut Anbieter: bis 500 Bestimmungen pro Tag. Kein Schlüssel in Repo oder Chat nötig. Eigenes Konto unter my.plantnet.org; keine automatische Buchung.",14,MUTED);
+        paragraph(keyCard,"Datenschutz/Anbieterbedingungen: my.plantnet.org/terms_of_use",14,MUTED);
+        space(body,10);paragraph(body,"Weitere lokale Modelle (größerer ViT-B, Deutschland-Vergleich) in Prüfung. Eine Offline-Empfehlung für Deutschland folgt erst aus nachvollziehbaren Vergleichsergebnissen.",15,MUTED);
+        space(body,10);wideButton(body,"Zur Pflanzenkamera",()->open(PLANT),true);
+    }
+    private void selectRecognitionMode(PlantRecognitionMode mode){
+        if(busy){toast("Bitte laufende Auswertung beenden.");return;}
+        if(mode.isOnline()&&!recognition.hasKey()){toast("Bitte persönlichen API-Schlüssel hinterlegen.");return;}
+        if(!recognition.select(mode)){toast("Modus konnte nicht gespeichert werden.");return;}
+        plantResults.clear();plantStatus="Ein Pflanzenfoto wählen oder aufnehmen.";render();
+    }
+    private void editApiKey(){
+        if(busy){toast("Bitte laufende Auswertung beenden.");return;}
+        LinearLayout form=dialogForm();EditText value=input("",false,256);
+        value.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        value.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        labelled(form,"Persönlicher API-Schlüssel",value);
+        paragraph(form,"Der Schlüssel wird nicht angezeigt und erst bei einer bestätigten Online-Anfrage an Pl@ntNet verwendet.",15,MUTED);
+        AlertDialog d=new AlertDialog.Builder(this).setTitle("Pl@ntNet-Schlüssel")
+            .setView(form).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();
+        d.setOnShowListener(v->{
+            if(d.getWindow()!=null)d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b->{
+                String key=value.getText().toString().trim();
+                if(!PlantRecognitionMode.validKey(key)){value.setError("Gültigen Schlüssel ohne Leerzeichen eingeben");return;}
+                try{recognition.saveKey(key);value.setText("");d.dismiss();render();}
+                catch(Exception e){value.setError("Schlüssel konnte nicht sicher gespeichert werden.");}
+            });
+        });d.setOnDismissListener(v->value.setText(""));d.show();
+    }
+    private void deleteApiKey(){
+        if(busy){toast("Bitte laufende Auswertung beenden.");return;}
+        new AlertDialog.Builder(this).setTitle("API-Schlüssel löschen?")
+            .setMessage("Nur der lokal gespeicherte Schlüssel wird entfernt. Rocky kehrt zum Offline-Modus zurück.")
+            .setNegativeButton("Abbrechen",null).setPositiveButton("Löschen",(d,which)->{
+                try{recognition.removeKey();plantResults.clear();plantStatus="Offline ausgewählt.";render();}
+                catch(Exception e){toast("Schlüssel konnte nicht vollständig entfernt werden.");render();}
+            }).show();
+    }
     private void identify(Uri uri,File temporary){
         if(busy){if(temporary!=null)temporary.delete();return;}
-        busy=true;plantResults.clear();plantStatus="Modell lädt und wertet das Foto aus …";page=PLANT;render();
+        PlantRecognitionMode mode=recognition.mode();
+        if(!mode.isOnline()){startIdentification(uri,temporary,mode);return;}
+        if(!recognition.hasKey()){if(temporary!=null)temporary.delete();toast("Bitte API-Schlüssel hinterlegen.");open(SETTINGS);return;}
+        // No network call until this exact photo's explicit consent.
+        busy=true;pendingConsentFile=temporary;
+        final boolean[] approved={false};
+        AlertDialog d=new AlertDialog.Builder(this).setTitle("Dieses Foto online bestimmen?")
+            .setMessage(mode.label+"\n\nNur dieses Foto wird neu als JPEG codiert und über HTTPS an Pl@ntNet übertragen. Keine EXIF- oder Standortdaten, kein ursprünglicher Dateiname. Dein eigener API-Schlüssel wird verwendet. Eine Anfrage verbraucht Kontingent. Offline bleibt jederzeit verfügbar.")
+            .setNegativeButton("Nicht senden",null).setPositiveButton("Foto senden",(dialog,which)->{
+                if(isDestroyed()||isFinishing()||recognition.mode()!=mode||!recognition.hasKey()){toast("Online-Auswertung abgebrochen.");return;}
+                approved[0]=true;pendingConsentFile=null;startIdentification(uri,temporary,mode);
+            }).create();
+        d.setOnDismissListener(v->{
+            if(!approved[0]){
+                if(temporary!=null)temporary.delete();pendingConsentFile=null;busy=false;
+                if(!isDestroyed()&&!isFinishing()){plantStatus="Nicht gesendet.";if(PLANT.equals(page))render();}
+            }
+        });d.show();
+    }
+    private void startIdentification(Uri uri,File temporary,PlantRecognitionMode mode){
+        busy=true;plantResults.clear();resultMode=mode;plantStatus=mode.isOnline()?"Bestätigte Online-Auswertung läuft …":"Modell lädt und wertet das Foto aus …";page=PLANT;render();
         worker.execute(()->{
             List<PlantEngine.Suggestion> found=new ArrayList<>();String message;
-            try{found=PlantEngine.identify(getApplicationContext(),uri);message="Auswertung abgeschlossen";}
-            catch(Exception|LinkageError|OutOfMemoryError e){message="Auswertung nicht möglich. Bitte ein anderes Foto versuchen oder den Modell-/Speicherstatus prüfen.";}
-            finally{if(temporary!=null)temporary.delete();}
+            try{
+                if(mode.isOnline())found=OnlinePlantEngine.identify(getApplicationContext(),uri,mode,recognition.readKey());
+                else found=PlantEngine.identify(getApplicationContext(),uri);
+                message="Auswertung abgeschlossen";
+            }catch(OnlinePlantEngine.Rejected e){message=e.detail;}
+            catch(Exception|LinkageError|OutOfMemoryError e){
+                message=mode.isOnline()?"Online-Auswertung nicht möglich. Verbindung, Schlüssel oder Foto prüfen; Offline manuell auswählen.":"Auswertung nicht möglich. Bitte ein anderes Foto versuchen oder den Modell-/Speicherstatus prüfen.";
+            }finally{if(temporary!=null)temporary.delete();}
             List<PlantEngine.Suggestion> answer=found;String info=message;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
-                busy=false;plantResults=answer;plantStatus=info;if(PLANT.equals(page))render();
+                busy=false;plantResults=answer;plantStatus=info;resultMode=mode;if(PLANT.equals(page))render();
             });
         });
     }

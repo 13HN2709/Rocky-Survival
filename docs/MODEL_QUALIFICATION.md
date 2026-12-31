@@ -28,3 +28,6 @@ Statische Prüfung der tatsächlich heruntergeladenen, SHA-geprüften Student-ON
 - [ ] CI-Ergebnis und Artefakt verifizieren; nur bei erfolgreicher Qualifikation in die App als getrennte Testauswahl einbauen.
 - [ ] Unabhängige Stichprobe bekannter mitteleuropäischer Arten und echtes Offline A/B am Handy; Qualität, Tempo und RAM beurteilen.
 - [ ] Modell-Auswahlmenü und klarer Unsicherheitshinweis; regionale Namen und Online-API gesondert nachvollziehbar entwickeln.
+
+## Nutzerentscheidung nach dem Vergleich
+Mehrere lokale Erkennungsmodelle und zusätzlich Online-API in gemeinsamen Einstellungen; für Deutschland gesonderte Empfehlung je Offline/Online. Online Mitteleuropa k-middle-europe als regional passende Liste (offizielle Artenreferenz), Weltflora separat; Offline-Empfehlung erst nach konkreten vergleichbaren Deutschland-Tests. Dev-Online-Paket ergänzt diesen Online-Pfad, eindeutige Einzelzustimmung, verschlüsselten persönlichen Schlüssel und klaren Unsicherheitshinweis. Dadurch absichtlich INTERNET im kombinierten APK; Teststatus offen. Größerer Teacher separat in Export-Qualifizierung, keine ungetestete Modellauswahl.

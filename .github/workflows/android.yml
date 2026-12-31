@@ -43,7 +43,7 @@ jobs:
           assert files, "Missing test reports"
           roots = [ET.parse(f).getroot() for f in files]
           counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
-          assert counts["tests"] >= 15 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          assert counts["tests"] >= 24 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
           print("Verified unit test results:", counts)
           PY
       - name: Compile signed development APK if repository keys are configured
@@ -72,7 +72,7 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk dist/Rocky-Survival.apk
             printf '%s\n' 'Release signed using configured repository keystore; development candidate' > dist/SIGNING-STATUS.txt
           fi
-      - name: Verify offline APK, model and signature
+      - name: Verify model, explicit optional-online APK permissions and signature
         run: |
           set -euo pipefail
           apk="$(find dist -maxdepth 1 -name '*.apk' -print)"
@@ -88,11 +88,12 @@ jobs:
           parsed = [re.fullmatch(r"uses-permission[^:]*:\s*name='([^']+)'.*", line) for line in lines]
           assert all(parsed), "Unrecognized permission line"
           actual = {m.group(1) for m in parsed}
-          assert "android.permission.INTERNET" not in report and "android.permission.ACCESS_NETWORK_STATE" not in report, "Network permission found"
-          allowed = {"de.firetvstick2k2.rockysurvival.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+          assert "android.permission.ACCESS_NETWORK_STATE" not in report, "Unexpected network-state permission"
+          allowed = {"de.firetvstick2k2.rockysurvival.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", "android.permission.INTERNET"}
+          assert "android.permission.INTERNET" in actual, "Optional Online mode permission missing"
           unexpected = actual - allowed
           assert not unexpected, f"Unexpected APK permissions: {sorted(unexpected)}"
-          print("Offline permission allowlist verified:", sorted(actual))
+          print("Optional-online permission allowlist verified:", sorted(actual))
           PY
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee dist/SIGNER.txt
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/rocky-survival-badging.txt"

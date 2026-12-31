@@ -2,7 +2,12 @@
 
 **Dein Offline-Begleiter für Natur, Camping und Notfallvorsorge.**
 
-Waldgrün, Oliv, Sand und warme Orange-Akzente; große Bedienelemente, klarer Text, Warnfarbe nur für Warnungen. Für Android 9+ (API 28; arm64-v8a und x86_64). Die App wird ohne Internetberechtigung entwickelt.
+Waldgrün, Oliv, Sand und warme Orange-Akzente; große Bedienelemente, klarer Text, Warnfarbe nur für Warnungen. Für Android 9+ (API 28; arm64-v8a und x86_64). Offline ist Standard. Der bewusst wählbare Online-Pflanzenmodus verwendet ausschließlich nach Einzelbestätigung HTTPS; das kombinierte APK besitzt deshalb die Internetberechtigung. Die Offline-Grundfunktionen bleiben unabhängig vom Netz.
+
+## Erkennungseinstellungen (Entwicklung, 31.12.2026)
+
+- Offline-Pl@ntNet bleibt standardmäßig ausgewählt. In Einstellungen → Pflanzenerkennung stehen zusätzlich **Online Mitteleuropa (für Deutschland empfohlen)** und **Online Weltflora** zur Auswahl; Empfehlung bezieht sich auf regionale Artenliste, nicht bewiesene Trefferquote. Eigener Pl@ntNet-API-Key, in der App verschlüsselt, kein eingebauter gemeinsamer Schlüssel. Pro Foto ausdrückliche Bestätigung; kein automatischer Online-Fallback. Deutsche/Trivialnamen aus Anbieterantwort, wenn verfügbar; unsichere Vorschläge werden deutlich markiert, keine Ergebnisfreigabe. Größere lokale Modelle/Deutschland-Offline-Vergleich bleiben in Qualifizierung.
+- Der optionale Online-Modus sendet nur nach Zustimmung die neu codierten Bildpixel (JPEG, ohne EXIF, GPS oder ursprünglichen Dateinamen) per HTTPS an Pl@ntNet. [API-Konditionen](https://my.plantnet.org/pricing) · [Anbieterbedingungen](https://my.plantnet.org/terms_of_use). Kein automatischer Key-Test, keine Serveranfrage durch bloße Auswahl. Online-Gerätetest offen.
 
 ## Erstes Entwicklungs-Arbeitspaket (31.12.2026)
 
