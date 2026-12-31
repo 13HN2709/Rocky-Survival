@@ -5,6 +5,7 @@ on:
     paths:
       - 'app/**'
       - 'scripts/**'
+      - 'model-qualification/**'
       - '*.gradle.kts'
       - 'gradle.properties'
       - '.github/workflows/android.yml'
@@ -26,6 +27,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
+          cache-read-only: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Fetch and verify pinned offline PlantNet assets
         run: bash scripts/prepare_model.sh
       - name: Check real ONNX graph on synthetic offline input (CPU host only)
@@ -33,8 +38,17 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/rocky-model-env"
           "$RUNNER_TEMP/rocky-model-env/bin/pip" install --only-binary=:all: onnxruntime==1.32.0 numpy==2.4.4
           "$RUNNER_TEMP/rocky-model-env/bin/python" scripts/model_smoke.py
-      - name: Unit tests (image inputs, ranking, pack list math)
-        run: gradle --no-daemon :app:testDebugUnitTest -ProckyBuildCode="$GITHUB_RUN_NUMBER"
+      - name: Export and verify optional offline ViT-B teacher
+        run: bash scripts/prepare_teacher_assets.sh
+      - name: Unit tests (image inputs, ranking, pack list and recognition modes)
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if gradle --no-daemon :app:testDebugUnitTest -ProckyBuildCode="$GITHUB_RUN_NUMBER" 2>&1 | tee "$RUNNER_TEMP/rocky-gradle-unit.log"; then exit 0; fi
+            if [[ "$attempt" == 3 ]] || ! grep -Eq 'Received status code (429|503) from server' "$RUNNER_TEMP/rocky-gradle-unit.log"; then exit 1; fi
+            echo "Transient public dependency service failure; waiting before retry."
+            sleep "$((30*attempt))"
+          done
       - name: Verify unit test report
         run: |
           python3 - <<'PY'
@@ -43,7 +57,7 @@ jobs:
           assert files, "Missing test reports"
           roots = [ET.parse(f).getroot() for f in files]
           counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
-          assert counts["tests"] >= 24 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          assert counts["tests"] >= 28 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
           print("Verified unit test results:", counts)
           PY
       - name: Compile signed development APK if repository keys are configured

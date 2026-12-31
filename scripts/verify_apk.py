@@ -1,5 +1,7 @@
 """Verify actual bundled model, labels, metadata and licenses; no app execution."""
 import hashlib
+import json
+from pathlib import Path
 import sys
 import zipfile
 
@@ -19,6 +21,30 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
                 h.update(c)
         assert h.hexdigest() == digest, name
         print(name, h.hexdigest())
+    teacher_prefix = "assets/plantnet_teacher/"
+    local = Path("app/src/main/assets/plantnet_teacher")
+    metadata_bytes = apk.read(teacher_prefix + "metadata.json")
+    assert metadata_bytes == (local / "metadata.json").read_bytes()
+    m = json.loads(metadata_bytes)
+    assert m["source_revision"] == "b737c40be018b286389b36ce8e270d0a9432a1d9"
+    assert m["source_weight_sha256"] == "133e5c437abe0cf62b2aaf2673a2a05410ef7ed1d71e2258f7894ecb0bf786c5"
+    assert m["precision"] == "float32" and m["opset"] == 17
+    assert m["input"]["shape"] == [1,3,518,518] and m["output"]["shape"] == [1,7806]
+    assert m["preprocessing"]["resize_short_edge"] == 518 and m["preprocessing"]["center_crop"] == [518,518]
+    assert len(m["qualification"]["max_abs_diffs"]) == 2
+    assert all(0 <= n < 0.02 for n in m["qualification"]["max_abs_diffs"])
+    assert apk.getinfo(teacher_prefix + "teacher.onnx").file_size == m["onnx_size"] > 0
+    for name in ("teacher.onnx", "metadata.json", "LICENSE", "SOURCE-NOTICE.txt"):
+        with (local / name).open("rb") as f:
+            expected_digest = hashlib.file_digest(f, "sha256").hexdigest()
+        with apk.open(teacher_prefix + name) as f:
+            actual_digest = hashlib.file_digest(f, "sha256").hexdigest()
+        assert actual_digest == expected_digest, name
+        if name == "teacher.onnx":
+            assert actual_digest == m["onnx_sha256"]
+        if name == "LICENSE":
+            assert actual_digest == expected["LICENSE"]
+        print("Teacher asset verified:", name, actual_digest)
     for abi in ("arm64-v8a", "x86_64"):
         assert any(p.startswith("lib/" + abi + "/") and "onnxruntime" in p for p in apk.namelist()), abi
 print("Offline assets and supported native ABI libraries verified.")

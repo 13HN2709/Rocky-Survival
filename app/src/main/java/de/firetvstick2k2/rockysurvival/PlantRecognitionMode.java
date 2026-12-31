@@ -6,6 +6,7 @@ import java.net.URLEncoder;
 /** Only explicitly selected, fixed provider modes. No automatic network fallback. */
 enum PlantRecognitionMode {
     OFFLINE("Offline · Pl@ntNet MobileNet", null, false),
+    OFFLINE_TEACHER("Offline · ViT-B Genau (TEST)", null, false),
     ONLINE_DE("Online · Mitteleuropa (für Deutschland empfohlen)", "k-middle-europe", true),
     ONLINE_WORLD("Online · Weltflora", "all", false);
     final String label,project;

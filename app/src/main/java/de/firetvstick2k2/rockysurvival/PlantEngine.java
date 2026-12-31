@@ -42,27 +42,51 @@ public final class PlantEngine {
         return hex(md.digest());
     }
     static synchronized File ensureModel(Context context) throws Exception{
+        return ensureAssetModel(context,ROOT+"model.onnx","plantnet-hybrid",MODEL_SHA,MODEL_SIZE);
+    }
+    private static synchronized File ensureAssetModel(Context context,String asset,String prefix,String digest,long expectedSize) throws Exception{
+        if(!digest.matches("[0-9a-f]{64}")||expectedSize<1||expectedSize>500_000_000L)
+            throw new java.io.IOException("Invalid model descriptor");
         File dir=new File(context.getFilesDir(),"plant_model");
         if(!dir.isDirectory()&&!dir.mkdirs())throw new java.io.IOException("Model directory unavailable");
-        File model=new File(dir,"plantnet-hybrid-"+MODEL_SHA.substring(0,12)+".onnx");
-        if(model.isFile()&&model.length()==MODEL_SIZE){
-            try(InputStream in=new java.io.FileInputStream(model)){if(MODEL_SHA.equals(sha(in)))return model;}
+        File model=new File(dir,prefix+"-"+digest.substring(0,12)+".onnx");
+        if(model.isFile()&&model.length()==expectedSize){
+            try(InputStream in=new java.io.FileInputStream(model)){if(digest.equals(sha(in)))return model;}
         }
+        if(dir.getUsableSpace()<expectedSize+64L*1024*1024)throw new java.io.IOException("Insufficient model storage");
         File part=new File(dir,model.getName()+".part");
         try{
-            try(InputStream in=context.getAssets().open(ROOT+"model.onnx"); FileOutputStream out=new FileOutputStream(part)){
+            try(InputStream in=context.getAssets().open(asset); FileOutputStream out=new FileOutputStream(part)){
                 byte[] b=new byte[128*1024];int n;long total=0;MessageDigest md=MessageDigest.getInstance("SHA-256");
                 while((n=in.read(b))!=-1){
-                    total+=n;if(total>MODEL_SIZE)throw new java.io.IOException("Model asset too large");
+                    total+=n;if(total>expectedSize)throw new java.io.IOException("Model asset too large");
                     out.write(b,0,n);md.update(b,0,n);
                 }
-                if(total!=MODEL_SIZE||!MODEL_SHA.equals(hex(md.digest())))throw new java.io.IOException("Model integrity mismatch");
+                if(total!=expectedSize||!digest.equals(hex(md.digest())))throw new java.io.IOException("Model integrity mismatch");
                 out.getFD().sync();
             }
             if(model.exists()&&!model.delete())throw new java.io.IOException("Invalid cached model");
             if(!part.renameTo(model))throw new java.io.IOException("Cannot install model");
             return model;
         }finally{if(part.exists())part.delete();}
+    }
+    private static File teacherModel(Context context) throws Exception{
+        // Metadata and graph generated together from pinned, parity-checked weights in CI
+        // and protected by signed APK. Revalidate exact bytes on use.
+        JSONObject meta;
+        try(InputStream in=context.getAssets().open("plantnet_teacher/metadata.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>16384)throw new java.io.IOException("Metadata limit");out.write(b,0,n);}
+            meta=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));
+        }
+        if(!"b737c40be018b286389b36ce8e270d0a9432a1d9".equals(meta.getString("source_revision"))
+            ||!"133e5c437abe0cf62b2aaf2673a2a05410ef7ed1d71e2258f7894ecb0bf786c5".equals(meta.getString("source_weight_sha256"))
+            ||meta.getInt("opset")!=17||!"float32".equals(meta.getString("precision")))
+            throw new java.io.IOException("Unqualified teacher descriptor");
+        JSONArray input=meta.getJSONObject("input").getJSONArray("shape"),output=meta.getJSONObject("output").getJSONArray("shape");
+        if(input.length()!=4||input.getInt(0)!=1||input.getInt(1)!=3||input.getInt(2)!=518||input.getInt(3)!=518
+            ||output.length()!=2||output.getInt(0)!=1||output.getInt(1)!=PlantMath.CLASSES)
+            throw new java.io.IOException("Teacher input/output dimensions mismatch");
+        return ensureAssetModel(context,"plantnet_teacher/teacher.onnx","plantnet-teacher",meta.getString("onnx_sha256"),meta.getLong("onnx_size"));
     }
     static JSONArray labels(Context context) throws Exception{
         byte[] bytes;
@@ -76,7 +100,8 @@ public final class PlantEngine {
         if(labels.length()!=PlantMath.CLASSES)throw new java.io.IOException("Label count mismatch");
         return labels;
     }
-    public static List<Suggestion> identify(Context context,Uri photo) throws Exception{
+    public static List<Suggestion> identify(Context context,Uri photo) throws Exception{return identify(context,photo,false);}
+    public static List<Suggestion> identify(Context context,Uri photo,boolean teacher) throws Exception{
         if(photo==null)throw new IllegalArgumentException("No photo");
         // ImageDecoder applies EXIF orientation. Bound decoded pixels before allocation.
         Bitmap bitmap=ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.getContentResolver(),photo),
@@ -94,14 +119,15 @@ public final class PlantEngine {
             if(w>2048||h>2048||w<1||h<1)throw new IllegalArgumentException("Invalid decoded image");
             int[] pixels=new int[w*h];
             bitmap.getPixels(pixels,0,w,0,0,w,h);
-            input=PlantMath.preprocess(pixels,w,h);
+            input=teacher?PlantMath.preprocessTeacher(pixels,w,h):PlantMath.preprocess(pixels,w,h);
         }finally{bitmap.recycle();}
-        File model=ensureModel(context);JSONArray labels=labels(context);
+        File model=teacher?teacherModel(context):ensureModel(context);JSONArray labels=labels(context);
+        int size=teacher?PlantMath.TEACHER_SIZE:PlantMath.SIZE;
         OrtEnvironment env=OrtEnvironment.getEnvironment();
         try(OrtSession.SessionOptions options=new OrtSession.SessionOptions()){
             options.setIntraOpNumThreads(Math.min(4,Math.max(1,Runtime.getRuntime().availableProcessors())));
             try(OrtSession session=env.createSession(model.getAbsolutePath(),options);
-                OnnxTensor tensor=OnnxTensor.createTensor(env,FloatBuffer.wrap(input),new long[]{1,3,512,512});
+                OnnxTensor tensor=OnnxTensor.createTensor(env,FloatBuffer.wrap(input),new long[]{1,3,size,size});
                 OrtSession.Result result=session.run(java.util.Collections.singletonMap("pixel_values",tensor))){
                 Object raw=result.get(0).getValue();
                 if(!(raw instanceof float[][]))throw new IllegalStateException("Unsupported model result");

@@ -5,3 +5,5 @@ local.properties
 *.keystore
 *.apk
 app/src/main/assets/plantnet/
+app/src/main/assets/plantnet_teacher/
+teacher-dist/

@@ -197,6 +197,9 @@ public final class MainActivity extends Activity {
         space(body,8);paragraph(body,"ONNX Runtime für Android, Microsoft / MIT License. Quelle: huggingface.co/PlantNet/mobilenetv4-hybrid-m-plantclef2024",16,MUTED);
         wideButton(body,"Modell-Lizenz ansehen",()->showAssetText("plantnet/LICENSE","Pl@ntNet · Apache-2.0"),false);
         wideButton(body,"ONNX Runtime Lizenz",()->showAssetText("plantnet/ort-LICENSE","ONNX Runtime · MIT"),false);
+        paragraph(body,"Optionaler ViT-B Offline-Teacher: Pl@ntNet PlantCLEF2024, Apache-2.0; gleiche 7.806 Klassen, technischer Vergleich, kein bestätigter Geräte-Genauigkeitsnachweis.",16,MUTED);
+        wideButton(body,"ViT-B Quelle",()->showAssetText("plantnet_teacher/SOURCE-NOTICE.txt","Pl@ntNet ViT-B · Quelle"),false);
+        wideButton(body,"ViT-B Apache-2.0 Lizenz",()->showAssetText("plantnet_teacher/LICENSE","Pl@ntNet ViT-B · Apache-2.0"),false);
         warning(body,"Keine Verzehrfreigabe. Die Artvorschläge sind nicht sicher und ersetzen keine fachliche Bestimmung. Unbekannte oder nicht trainierte Arten können falsch zugeordnet werden.");
         paragraph(body,"Fotos: Offline-Modell verarbeitet lokal. Nur im ausdrücklich gewählten Online-Modus und nach einzelner Bestätigung wird ein neu codiertes Pflanzenfoto über HTTPS an Pl@ntNet gesendet. Keine Standort-/EXIF-Daten. Persönlicher API-Key im Android-Keystore geschützt. Packlisten, Bestand und Videokopien bleiben lokal; Deinstallation löscht App-Daten. Originale bleiben unverändert.",16,MUTED);
     }
@@ -273,6 +276,7 @@ public final class MainActivity extends Activity {
             boolean selected=recognition.mode()==mode;
             c.addView(text((selected?"✓  ":"")+mode.label,19,SAND,true));
             if(mode==PlantRecognitionMode.OFFLINE)paragraph(c,"7.806 Modellklassen · immer lokal, kein Internet nötig. Kein geprüftes Deutschland-Spezialmodell.",15,MUTED);
+            else if(mode==PlantRecognitionMode.OFFLINE_TEACHER)paragraph(c,"Größeres 518-Pixel-Modell · technisch qualifizierte Konvertierung · 7.806 gleiche Artklassen. Gerätegenauigkeit, Dauer und RAM noch offen.",15,MUTED);
             else if(mode.regionalRecommendation)paragraph(c,"🇩🇪 Regionale Online-Auswahl für deutsche Wildpflanzen · Pl@ntNet Mitteleuropa. Empfehlung zur Region, keine Garantie der Artgenauigkeit.",15,ORANGE);
             else paragraph(c,"Weltweite Online-Auswahl, z. B. für nicht heimische Pflanzen.",15,MUTED);
             wideButton(c,selected?"Ausgewählt":"Auswählen",()->selectRecognitionMode(mode),selected);
@@ -283,7 +287,7 @@ public final class MainActivity extends Activity {
         if(recognition.hasKey())wideButton(keyCard,"Schlüssel löschen / zurück zu Offline",()->deleteApiKey(),false);
         paragraph(keyCard,"Kostenloser Tarif laut Anbieter: bis 500 Bestimmungen pro Tag. Kein Schlüssel in Repo oder Chat nötig. Eigenes Konto unter my.plantnet.org; keine automatische Buchung.",14,MUTED);
         paragraph(keyCard,"Datenschutz/Anbieterbedingungen: my.plantnet.org/terms_of_use",14,MUTED);
-        space(body,10);paragraph(body,"Weitere lokale Modelle (größerer ViT-B, Deutschland-Vergleich) in Prüfung. Eine Offline-Empfehlung für Deutschland folgt erst aus nachvollziehbaren Vergleichsergebnissen.",15,MUTED);
+        space(body,10);paragraph(body,"Deutschland-Vergleich weiterer lokaler Modelle in Prüfung. Eine Offline-Empfehlung folgt erst aus nachvollziehbaren Vergleichsergebnissen.",15,MUTED);
         space(body,10);wideButton(body,"Zur Pflanzenkamera",()->open(PLANT),true);
     }
     private void selectRecognitionMode(PlantRecognitionMode mode){
@@ -347,7 +351,7 @@ public final class MainActivity extends Activity {
             List<PlantEngine.Suggestion> found=new ArrayList<>();String message;
             try{
                 if(mode.isOnline())found=OnlinePlantEngine.identify(getApplicationContext(),uri,mode,recognition.readKey());
-                else found=PlantEngine.identify(getApplicationContext(),uri);
+                else found=PlantEngine.identify(getApplicationContext(),uri,mode==PlantRecognitionMode.OFFLINE_TEACHER);
                 message="Auswertung abgeschlossen";
             }catch(OnlinePlantEngine.Rejected e){message=e.detail;}
             catch(Exception|LinkageError|OutOfMemoryError e){

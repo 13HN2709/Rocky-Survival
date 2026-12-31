@@ -23,7 +23,10 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 
 ## 31.12.2026 – Pflanzenerkennung ausbauen
 - [x] Drei Geräte-Galerietests dokumentiert, Modellklassengrenzen und Taxonomie geprüft; offizieller größerer Teacher mit gleicher Artenliste gefunden.
-- [ ] Vollständiger geprüfter Offline-Teacher-Export, Geräte-A/B und niedrige Modellwerte klar als unsicher anzeigen. Keine ungeprüfte Prozentskalenanpassung. Einstellungsmenü für verfügbare Modelle statt blindem Austausch.
+- [x] Teacher-Export/Host-Parität (Run 52870373935) erfolgreich; zweiter erweiterter Offline-Testmodus und niedrig-/nahes Score-Warnfeld in Dev-App vorbereitet. Kein automatischer Modellwechsel oder Prozentskalenanpassung.
+- [ ] Android-CI, Geräte-A/B und sichere Bedienung/Fehlermeldungen prüfen. Offline-DE-Empfehlung erst nach belegtem Vergleich.
 - [ ] Deutschland-Modus mit rechtmäßig nutzbarer Artenreferenz/Synonymen/deutschen Namen und unabhängiger Modellbewertung; mögliche BioCLIP-Integration separat.
 - [x] Nutzerwunsch optionaler Online-Modus für Alltag auf Dev: Standard offline, bewusste Auswahl und Bestätigung vor Foto-Upload, persönlicher lokal verschlüsselter API-Key, Mitteleuropa als Deutschland-Online-Empfehlung und Weltflora; keine automatische Online-Fallbacks. Kombinierte AIO braucht dafür Internetberechtigung; bisherige Offline-Engine unverändert.
 - [ ] CI und echte Online-API-/Offline-/Key-/Abbruch-Geräteprüfung. Offline Deutschland-Empfehlung erst aus belegtem Modellvergleich. [Qualifizierungsplan](MODEL_QUALIFICATION.md).
+
+- [ ] Pflanzensteckbrief im Anschluss an die unbestätigten Vorschläge und im offline durchsuchbaren Atlas: deutsche Namen, rechtmäßig nutzbare Fotos, konkrete Merkmale, Verwechslungspartner, Schutzstatus, fachlich belegte Giftigkeit und ggf. sichere Zubereitung/essbare Pflanzenteile. Rotbuche/Bucheckern als erstes Beispiel, keine Verzehrfreigabe aus Foto. Wissensvermittlung für Camping und normale Spaziergänge, nicht nur Krisen.
