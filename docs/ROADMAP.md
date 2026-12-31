@@ -8,7 +8,8 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [x] Pflanzenmodell MobileNetV4-Hybrid-M lokal, Android ONNX Runtime, vorbereitete sichere Auswahl von Bild und Vollauflösung-Kamera via FileProvider; private temporäre Fotos nach Auswertung entfernen.
 - [x] Packlogik für 1–50 Personen, 1–60 Tage: Gruppe, Person, Person×Tag; keine medizinisch/nutritiv begründeten Verbrauchsmengen vorgegeben. Nutzer kann Basismengen, Bestand, gepackte Anzahl, eigene Einträge und Profile bearbeiten. Personen und Tage ändern nur Soll, nicht tatsächlich gepackten Bestand.
 - [x] Eigene Videos: interne dauerhafte Kopie, Titel frei editierbar, alphabetische Liste, Offline-Player und einzelne Löschbestätigung. Keine Originaldateien löschen/verschieben. Speicherreserve 64 MiB schützt vor Vollschreiben der Partition. App-Kopien gehen bei Deinstallation verloren; Export/Backup später.
-- [ ] Build/automatische Hostprüfung, Signatur und echtes Android-Gerät: Flugmodus direkt beim Erststart, Foto/Dateiauswahl, Modellinitialisierung, Resultate und Fehlermeldung. Daten bleiben bei Neustart. Video nach Originalverschiebung und bei zu wenig Speicher, Pause/Exit, Formatfehler, Umbenennen/Löschen prüfen. Packlisten bei geänderter Personenanzahl/Reisedauer, Rotation, Neustart, Profilwechsel prüfen.
+- [x] Build/automatische Hostprüfung, Signatur, Offline-Asset/Berechtigung und APK-Prüfung: Run #3 (0.1.3) erfolgreich, 15 Tests, ONNX-Smoke kein Nachweis echter Pflanzenbestimmung.
+- [ ] Echtes Android-Gerät: Flugmodus direkt beim Erststart, Foto/Dateiauswahl, Modellinitialisierung, Resultate und Fehlermeldung. Daten bleiben bei Neustart. Video nach Originalverschiebung und bei zu wenig Speicher, Pause/Exit, Formatfehler, Umbenennen/Löschen prüfen. Packlisten bei geänderter Personenanzahl/Reisedauer, Rotation, Neustart, Profilwechsel prüfen.
 
 ## Folgende Pakete (geplant, keine Platzhalter als fertig ausgeben)
 

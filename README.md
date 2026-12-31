@@ -11,7 +11,8 @@ Waldgrün, Oliv, Sand und warme Orange-Akzente; große Bedienelemente, klarer Te
 - [x] Drei individuelle Packlisten (Tageswanderung, Übernachtung, Notfallvorsorge), Personenanzahl und Tage. Bedarf = Gruppenmenge, pro Person oder pro Person/Tag. Eigene Einträge, Bestand und Packzustand lokal bearbeiten. Mengen sind Planungseinheiten, keine Empfehlungen für Wasser-/Kalorienbedarf.
 - [x] Mein Equipment: gemeinsamer lokaler Bestand für die Gegenstände in den Packlisten.
 - [x] Eigene Videos: vom Handy importierte Kopien im privaten internen App-Speicher, frei benennen, alphabetisch anzeigen, abspielen und nach Bestätigung die App-Kopie entfernen. Originaldateien bleiben unverändert. Kein Upload. Die Wiedergabe hängt von den Android-Codecs ab.
-- [ ] Automatisch ausgelöste CI (Hosttests, Modell-Funktionsprüfung ohne Pflanzenbestimmungsbehauptung, APK/Signatur/Offline-Asset-Prüfung); echte Geräteprüfung auf S22/Razr offen.
+- [x] Automatisch ausgelöste CI: Build 0.1.3, 15/15 Unit-Tests, ONNX-Funktionsprüfung auf synthetischen Inputs, signierte APK, Modell-Assets und Offline-Berechtigungen geprüft. [Entwicklungs-Testpaket (ZIP, ca. 105 MB, zeitlich begrenzt)](https://github.com/13HN2709/Rocky-Survival/actions/runs/52866989900/artifacts/18287888818).
+- [ ] Echte Geräteprüfung auf S22/Razr, insbesondere Offline-Pflanzenkamera, Packlisten und private Videokopien.
 - [ ] Geprüfte Pflanzensteckbriefe und frei nutzbare Referenzbilder für Deutschland, Verwechslungen und Sicherheitsinformationen; Tarp-/Knotentechniken, Erste Hilfe, Trinkwasser, Orientierung, Notfallvorsorge und Checklisten-Ausbau.
 
 **Wichtig:** Das Erkennungsmodell kann falsch liegen, auch bei hohen Modellwerten. Kein Ergebnis darf als Essbarkeits-, Heilmittel- oder Pilzbestätigung verstanden werden. Ohne sichere fachliche Bestimmung nichts verzehren. Fachinformationen und Lebensgefahren werden separat anhand belastbarer Quellen bearbeitet, nicht vom Modell generiert.
