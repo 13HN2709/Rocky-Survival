@@ -20,6 +20,8 @@ final class PlantRecognitionSettings {
     PlantRecognitionSettings(Context context){prefs=context.getSharedPreferences("plant_recognition",Context.MODE_PRIVATE);}
     PlantRecognitionMode mode(){return PlantRecognitionMode.fromSaved(prefs.getString("mode",null));}
     boolean select(PlantRecognitionMode mode){return prefs.edit().putString("mode",mode.name()).commit();}
+    boolean directUpload(){return prefs.getBoolean("directPhotoUpload",false);}
+    boolean setDirectUpload(boolean enabled){return (!enabled||hasKey())&&prefs.edit().putBoolean("directPhotoUpload",enabled).commit();}
     boolean hasKey(){return prefs.contains(KEY)&&prefs.contains(IV);}
     private KeyStore store() throws Exception{KeyStore k=KeyStore.getInstance("AndroidKeyStore");k.load(null);return k;}
     private SecretKey secret(boolean create) throws Exception{
@@ -43,7 +45,7 @@ final class PlantRecognitionSettings {
         try{
             byte[] encrypted=c.doFinal(plain);
             if(!prefs.edit().putString(KEY,Base64.encodeToString(encrypted,Base64.NO_WRAP))
-                .putString(IV,Base64.encodeToString(c.getIV(),Base64.NO_WRAP)).commit())
+                .putString(IV,Base64.encodeToString(c.getIV(),Base64.NO_WRAP)).remove("directPhotoUpload").commit())
                 throw new java.io.IOException("Key setting could not be saved");
         }finally{java.util.Arrays.fill(plain,(byte)0);}
     }
@@ -61,7 +63,7 @@ final class PlantRecognitionSettings {
         }finally{java.util.Arrays.fill(plain,(byte)0);}
     }
     synchronized void removeKey() throws Exception{
-        if(!prefs.edit().remove(KEY).remove(IV).putString("mode",PlantRecognitionMode.OFFLINE.name()).commit())
+        if(!prefs.edit().remove(KEY).remove(IV).remove("directPhotoUpload").putString("mode",PlantRecognitionMode.OFFLINE_TEACHER.name()).commit())
             throw new java.io.IOException("Could not erase stored key");
         KeyStore k=store();if(k.containsAlias(ALIAS))k.deleteEntry(ALIAS);
     }

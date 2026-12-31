@@ -30,3 +30,10 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [ ] CI und echte Online-API-/Offline-/Key-/Abbruch-Geräteprüfung. Offline Deutschland-Empfehlung erst aus belegtem Modellvergleich. [Qualifizierungsplan](MODEL_QUALIFICATION.md).
 
 - [ ] Pflanzensteckbrief im Anschluss an die unbestätigten Vorschläge und im offline durchsuchbaren Atlas: deutsche Namen, rechtmäßig nutzbare Fotos, konkrete Merkmale, Verwechslungspartner, Schutzstatus, fachlich belegte Giftigkeit und ggf. sichere Zubereitung/essbare Pflanzenteile. Rotbuche/Bucheckern als erstes Beispiel, keine Verzehrfreigabe aus Foto. Wissensvermittlung für Camping und normale Spaziergänge, nicht nur Krisen.
+
+## Gemeinsames Aufräumpaket (#6, CI offen)
+- [x] ViT-B einziger Offline-Modus, beide Online-Floren; alter Standard migriert, kein MobileNet-Modell im APK.
+- [x] Begrüßung mit Zelt/Lagerfeuer, Hamburger-Kategorien, eigener Einstellungen-Unterpunkt Pflanzenerkennung, Kamera/Galerie direkt nach aktiver Einwilligung ohne wiederholtes Online-Dialogfeld.
+- [x] Deutscher Name zuerst, Fachname darunter, nachweisbar lizenzierte lokale Namensliste, sechs erste Offline-Steckbriefe und anklickbare Kandidaten. Fehlende Informationen ausdrücklich sagen.
+- [ ] Repräsentativer Deutschland-Modellvergleich und Ausbau Atlas; fachlich sichere Verwechslungen und giftige Arten priorisieren. Kein Verzehr-Nachweis durch Foto.
+- [ ] CI und echte Gerätetests dieses Pakets; übrige Outdoor-Module weiter geplant.

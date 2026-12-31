@@ -5,8 +5,7 @@ import java.net.URLEncoder;
 
 /** Only explicitly selected, fixed provider modes. No automatic network fallback. */
 enum PlantRecognitionMode {
-    OFFLINE("Offline · Pl@ntNet MobileNet", null, false),
-    OFFLINE_TEACHER("Offline · ViT-B Genau (TEST)", null, false),
+    OFFLINE_TEACHER("Offline · ViT-B", null, false),
     ONLINE_DE("Online · Mitteleuropa (für Deutschland empfohlen)", "k-middle-europe", true),
     ONLINE_WORLD("Online · Weltflora", "all", false);
     final String label,project;
@@ -17,8 +16,9 @@ enum PlantRecognitionMode {
     boolean isOnline(){return project!=null;}
     static PlantRecognitionMode fromSaved(String value){
         if(value!=null)for(PlantRecognitionMode m:values())if(m.name().equals(value))return m;
-        return OFFLINE;
+        return OFFLINE_TEACHER;
     }
+    boolean directPhotoUpload(boolean optedIn,boolean keyPresent){return isOnline()&&optedIn&&keyPresent;}
     static boolean validKey(String key){
         return key!=null&&!key.isEmpty()&&key.length()<=256&&key.chars().allMatch(c->c>=33&&c<=126);
     }

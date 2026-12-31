@@ -34,3 +34,16 @@ Mehrere lokale Erkennungsmodelle und zusätzlich Online-API in gemeinsamen Einst
 
 ## Verifizierte Teacher-Qualifikation (31.12., 01:28 MEZ)
 Run 52870373935, Job 163674040624: 7806/7806 Labelgleichheit, 2/2 PyTorch/ORT-CPU-Synthetikparitäten, max absolute Fehler 9,6559525e-06 und 2,43783e-05, Top-1 exakt, Top-5 5/5 je Eingabe. [Artefakt](https://github.com/13HN2709/Rocky-Survival/actions/runs/52870373935/artifacts/18290681428) 344.218.934 Byte, ZIP SHA256 f764271ee3cb56a0c2780232ba548f2a31bca42703540bbd151b00930cd7b7ce, bis 07.01.2027, keine echte Pflanzenbestimmungsprüfung. Android-Build exportiert Teacher aus denselben unveränderten Quellen jedes Mal mit Paritätsgate; kein ablaufender Artifact als dauerhafte Abhängigkeit. Zweite Offline-Auswahl 'ViT-B Genau (TEST)' mit eigenem 518-crop auf Dev vorbereitet; zusätzlich 4 Hosttests, reale Nutzertests offen. Online Mitteleuropa/Weltflora unverändert.
+
+## #5 – Feldvergleich 31.12.2026, 02:09–02:46 MEZ
+Unabhängige Bildbeschriftung als Referenz, kein fachlicher Beleg des tatsächlichen Individuums. Identisches Foto für die jeweiligen Erkennungsmodi vom Nutzer ausprobiert. Rang/angezeigter Score der beschrifteten Art (kein kalibrierter Vergleich von Score-Skalen).
+
+| Referenz | MobileNet | ViT-B | Online DE | Online Welt |
+|---|---:|---:|---:|---:|
+| [Spitzwegerich](https://commons.wikimedia.org/wiki/File:Plantago_lanceolata_(ribwort_plantain),_rosette_of_narrow_ribbed_leaves_with_flower_spikes_on_long_stalks_in_grass_(SaatPilot).jpg) | 2 / 9,1 | 2 / 6,1 | 1 / 74,3 | 1 / 74,3 |
+| [Brennnessel](https://commons.wikimedia.org/wiki/File:Urtica_dioica_W137.jpg) | 1 / 40,5 | 1 / 69,1 | 1 / 95,3 | 1 / 95,3 |
+| [Rotklee, Juist](https://commons.wikimedia.org/wiki/File:Bl%C3%BCte_des_Rotklee.JPG) | 1 / 10,6 | 1 / 5,2 | 1 / 59,7 | 1 / 59,7 |
+| [Rotbuche](https://commons.wikimedia.org/wiki/File:Fagus_sylvatica_leaves_-_16_June_2025.jpg) | 1 / 18,3 | 1 / 87,3 | 1 / 75,2 | 1 / 75,2 |
+| [Roter Fingerhut](https://commons.wikimedia.org/wiki/File:Digitalis_purpurea_003.JPG) | 2 / 11,8 | 2 / 13,6 | 1 / 94,4 | 1 / 94,4 |
+
+Separat: [erstes spanisches als Rotklee beschriftetes Foto](https://commons.wikimedia.org/wiki/File:Trifolium_pratense_Leaves_01May2009_CampodeCalatrava.jpg): MobileNet T. spumosum 86,0 %, ViT-B 92,4 %, Online Welt 85,1 %, Online DE T. resupinatum 1,1 %. Bildlabel fachlich unsicher; nicht umdeuten und nicht in Vergleichsstichprobe rechnen. Zusätzlich Bellis perennis auf nicht unabhängig etikettiertem Nutzerfoto: Rang 2/17,2, Rang 1/45,2, Online DE Rang 1/70,3; Online Welt nicht gezeigt. Keine eigene Pflanzenbestimmung, keine Bilder des Nutzers öffentlich gespeichert. Bei fünf Referenzen beide lokal Top1 3/5 und Top5 5/5; beide Online Top1 5/5. Stichprobe nicht repräsentativ und kein Nachweis Deutschland-Genauigkeit. Nutzer wählt ViT-B als einzigen Offline-Modus wegen Präferenz, Ergebnisbild und veröffentlichter Evaluation; weitere Modelle nur nach belegter Verbesserung. Beide Online-Floren bleiben erhalten. Keine Skalenmanipulation, keine regionale Neugewichtung.

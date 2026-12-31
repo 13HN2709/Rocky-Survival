@@ -6,11 +6,13 @@ import static org.junit.Assert.*;
 
 public class PlantRecognitionModeTest {
     @Test public void defaultAndCorruptPreferenceStayOffline(){
-        assertEquals(PlantRecognitionMode.OFFLINE,PlantRecognitionMode.fromSaved(null));
-        assertEquals(PlantRecognitionMode.OFFLINE,PlantRecognitionMode.fromSaved("unknown"));
+        assertEquals(PlantRecognitionMode.OFFLINE_TEACHER,PlantRecognitionMode.fromSaved(null));
+        assertEquals(PlantRecognitionMode.OFFLINE_TEACHER,PlantRecognitionMode.fromSaved("unknown"));
+        assertEquals(PlantRecognitionMode.OFFLINE_TEACHER,PlantRecognitionMode.fromSaved("OFFLINE"));
+        assertEquals(3,PlantRecognitionMode.values().length);
     }
     @Test(expected=IllegalArgumentException.class) public void offlineCannotCreateNetworkEndpoint(){
-        PlantRecognitionMode.OFFLINE.endpoint("test-key");
+        PlantRecognitionMode.OFFLINE_TEACHER.endpoint("test-key");
     }
     @Test public void explicitRegionalAndWorldEndpoints(){
         URI de=PlantRecognitionMode.ONLINE_DE.endpoint("A&b=1+2");
@@ -21,6 +23,12 @@ public class PlantRecognitionModeTest {
         assertTrue(PlantRecognitionMode.ONLINE_DE.regionalRecommendation);
         assertEquals("/v2/identify/all",PlantRecognitionMode.ONLINE_WORLD.endpoint("key").getPath());
         assertFalse(PlantRecognitionMode.ONLINE_WORLD.regionalRecommendation);
+    }
+    @Test public void directPhotoUploadRequiresOnlineModeOptInAndKey(){
+        for(PlantRecognitionMode m:PlantRecognitionMode.values()){
+            assertFalse(m.directPhotoUpload(false,true));assertFalse(m.directPhotoUpload(true,false));
+            assertEquals(m.isOnline(),m.directPhotoUpload(true,true));
+        }
     }
     @Test public void invalidKeyRejected(){
         for(String bad:new String[]{null,"","a b","a\n","ä","a".repeat(257)})assertFalse(PlantRecognitionMode.validKey(bad));

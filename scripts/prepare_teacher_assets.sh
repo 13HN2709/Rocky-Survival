@@ -10,7 +10,7 @@ pip="$tmp/env/bin/pip"
 "$pip" install --only-binary=:all: timm==1.0.22 safetensors==0.6.2 onnx==1.20.1 onnxruntime==1.32.0 numpy==2.4.4
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
 "$tmp/env/bin/python" model-qualification/export_teacher.py "$tmp/source" "$tmp/export"
-cmp "$tmp/export/labels.json" app/src/main/assets/plantnet/labels.json
+echo "1226fcbab5441062429cb7e332b89e657b4f15757f0d28a6db6787584c024c41  $tmp/export/labels.json" | sha256sum --check
 mkdir -p app/src/main/assets/plantnet_teacher
-install -m 0644 "$tmp/export/"{teacher.onnx,metadata.json,LICENSE,SOURCE-NOTICE.txt} app/src/main/assets/plantnet_teacher/
+install -m 0644 "$tmp/export/"{teacher.onnx,labels.json,metadata.json,LICENSE,SOURCE-NOTICE.txt} app/src/main/assets/plantnet_teacher/
 (cd app/src/main/assets/plantnet_teacher && sha256sum teacher.onnx metadata.json LICENSE SOURCE-NOTICE.txt)

@@ -6,17 +6,16 @@ import sys
 import zipfile
 
 expected = {
-    "model.onnx": "301324bef838157b8d5b56a98ce90e1210125c3ff2a20a9ce93844e8989987a2",
     "labels.json": "1226fcbab5441062429cb7e332b89e657b4f15757f0d28a6db6787584c024c41",
-    "metadata.json": "4b136fc01dddb012cd577dcd864888cf4c1c40aa58028bc531f5dfd1b05e35e7",
     "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     "ort-LICENSE": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
     "ort-ThirdPartyNotices.txt": "d8696258afcf9df7827a5e01d6b6d55ee9b461b4e82020f5f48242deb9cc2270",
 }
 with zipfile.ZipFile(sys.argv[1]) as apk:
+    assert not any(n.startswith("assets/plantnet/") for n in apk.namelist()), "Obsolete MobileNet assets bundled"
     for name, digest in expected.items():
         h = hashlib.sha256()
-        with apk.open("assets/plantnet/" + name) as f:
+        with apk.open("assets/plantnet_teacher/" + name) as f:
             while c := f.read(1024 * 1024):
                 h.update(c)
         assert h.hexdigest() == digest, name
@@ -45,6 +44,22 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
         if name == "LICENSE":
             assert actual_digest == expected["LICENSE"]
         print("Teacher asset verified:", name, actual_digest)
+    for name in ("welcome.jpg", "atlas/german_names.tsv", "atlas/profiles.json", "atlas/SOURCES.txt",
+                 "atlas/bellis.jpg", "atlas/plantago.jpg", "atlas/urtica.jpg", "atlas/trifolium.jpg", "atlas/fagus.jpg", "atlas/digitalis.jpg"):
+        local_asset = Path("app/src/main/assets") / name
+        assert apk.read("assets/" + name) == local_asset.read_bytes(), name
+        print("Offline atlas/hero asset verified:", name)
+    names = apk.read("assets/atlas/german_names.tsv")
+    assert hashlib.sha256(names).hexdigest() == "56e9a8443b11f69fe6222ce82b1766ab84ee886bb1c7684f3bba913dec5e9c84"
+    rows = [line.split("\t") for line in names.decode("utf-8").splitlines()]
+    assert len(rows) == 7314 and all(len(r) == 4 and r[0] and r[1] for r in rows)
+    assert len({r[0] for r in rows}) == 7314
+    index = {r[0] for r in rows}
+    labels = json.loads(apk.read(teacher_prefix + "labels.json"))
+    assert sum(" ".join(l["species"].split()) in index for l in labels) == 2878
+    profiles = json.loads(apk.read("assets/atlas/profiles.json"))
+    assert len(profiles) == 6 and all(p["scientific"] in index and p["sources"] and "assets/atlas/" + p["image"] in apk.namelist() for p in profiles)
+    print("German reference names:", len(rows), "model labels:", 2878, "illustrated profiles:", len(profiles))
     for abi in ("arm64-v8a", "x86_64"):
         assert any(p.startswith("lib/" + abi + "/") and "onnxruntime" in p for p in apk.namelist()), abi
 print("Offline assets and supported native ABI libraries verified.")

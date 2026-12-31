@@ -22,10 +22,8 @@ import java.util.List;
 
 /** Offline-only image classifier. The model and label manifest ship in the APK. */
 public final class PlantEngine {
-    public static final String MODEL_SHA="301324bef838157b8d5b56a98ce90e1210125c3ff2a20a9ce93844e8989987a2";
     private static final String LABEL_SHA="1226fcbab5441062429cb7e332b89e657b4f15757f0d28a6db6787584c024c41";
-    private static final long MODEL_SIZE=79237195L;
-    private static final String ROOT="plantnet/";
+    private static final String ROOT="plantnet_teacher/";
     public record Suggestion(String species,String genus,String family,double score,String commonName) {
         public Suggestion(String species,String genus,String family,double score){this(species,genus,family,score,"");}
     }
@@ -40,9 +38,6 @@ public final class PlantEngine {
         MessageDigest md=MessageDigest.getInstance("SHA-256");byte[] b=new byte[128*1024];int n;
         while((n=in.read(b))!=-1)md.update(b,0,n);
         return hex(md.digest());
-    }
-    static synchronized File ensureModel(Context context) throws Exception{
-        return ensureAssetModel(context,ROOT+"model.onnx","plantnet-hybrid",MODEL_SHA,MODEL_SIZE);
     }
     private static synchronized File ensureAssetModel(Context context,String asset,String prefix,String digest,long expectedSize) throws Exception{
         if(!digest.matches("[0-9a-f]{64}")||expectedSize<1||expectedSize>500_000_000L)
@@ -100,8 +95,7 @@ public final class PlantEngine {
         if(labels.length()!=PlantMath.CLASSES)throw new java.io.IOException("Label count mismatch");
         return labels;
     }
-    public static List<Suggestion> identify(Context context,Uri photo) throws Exception{return identify(context,photo,false);}
-    public static List<Suggestion> identify(Context context,Uri photo,boolean teacher) throws Exception{
+    public static List<Suggestion> identify(Context context,Uri photo) throws Exception{
         if(photo==null)throw new IllegalArgumentException("No photo");
         // ImageDecoder applies EXIF orientation. Bound decoded pixels before allocation.
         Bitmap bitmap=ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.getContentResolver(),photo),
@@ -119,10 +113,13 @@ public final class PlantEngine {
             if(w>2048||h>2048||w<1||h<1)throw new IllegalArgumentException("Invalid decoded image");
             int[] pixels=new int[w*h];
             bitmap.getPixels(pixels,0,w,0,0,w,h);
-            input=teacher?PlantMath.preprocessTeacher(pixels,w,h):PlantMath.preprocess(pixels,w,h);
+            input=PlantMath.preprocessTeacher(pixels,w,h);
         }finally{bitmap.recycle();}
-        File model=teacher?teacherModel(context):ensureModel(context);JSONArray labels=labels(context);
-        int size=teacher?PlantMath.TEACHER_SIZE:PlantMath.SIZE;
+        // Remove only the precisely named obsolete app-private MobileNet cache from #3–#5.
+        File oldModel=new File(new File(context.getFilesDir(),"plant_model"),"plantnet-hybrid-301324bef838.onnx");
+        if(oldModel.isFile())oldModel.delete();
+        File model=teacherModel(context);JSONArray labels=labels(context);
+        int size=PlantMath.TEACHER_SIZE;
         OrtEnvironment env=OrtEnvironment.getEnvironment();
         try(OrtSession.SessionOptions options=new OrtSession.SessionOptions()){
             options.setIntraOpNumThreads(Math.min(4,Math.max(1,Runtime.getRuntime().availableProcessors())));

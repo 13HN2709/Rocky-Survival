@@ -2,26 +2,31 @@
 
 **Dein Offline-Begleiter für Natur, Camping und Notfallvorsorge.**
 
-Waldgrün, Oliv, Sand und warme Orange-Akzente; große Bedienelemente, klarer Text, Warnfarbe nur für Warnungen. Für Android 9+ (API 28; arm64-v8a und x86_64). Offline ist Standard. Der bewusst wählbare Online-Pflanzenmodus verwendet ausschließlich nach Einzelbestätigung HTTPS; das kombinierte APK besitzt deshalb die Internetberechtigung. Die Offline-Grundfunktionen bleiben unabhängig vom Netz.
+Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Hamburger-Menü führen zu Pflanzenkamera, Pflanzenatlas, Packliste, Equipment, eigenen Videos und Einstellungen. Android 9+ (API 28; arm64-v8a/x86_64). Offline bleibt Standard.
 
-## Erkennungseinstellungen (Entwicklung, 31.12.2026)
+## Pflanzen erkennen und kennenlernen
 
-- Offline-Pl@ntNet bleibt standardmäßig ausgewählt. In Einstellungen → Pflanzenerkennung stehen zusätzlich **Online Mitteleuropa (für Deutschland empfohlen)** und **Online Weltflora** zur Auswahl; Empfehlung bezieht sich auf regionale Artenliste, nicht bewiesene Trefferquote. Eigener Pl@ntNet-API-Key, in der App verschlüsselt, kein eingebauter gemeinsamer Schlüssel. Pro Foto ausdrückliche Bestätigung; kein automatischer Online-Fallback. Deutsche/Trivialnamen aus Anbieterantwort, wenn verfügbar; unsichere Vorschläge werden deutlich markiert, keine Ergebnisfreigabe. Zweiter lokaler Modus **Offline ViT-B Genau (TEST)** ist nach technischem Exportvergleich vorbereitet: gleiche 7.806 Klassen, Modell im APK, kein Download beim Start. Reale Gerätegenauigkeit/Tempo und Deutschland-Offline-Vergleich bleiben offen.
-- Der optionale Online-Modus sendet nur nach Zustimmung die neu codierten Bildpixel (JPEG, ohne EXIF, GPS oder ursprünglichen Dateinamen) per HTTPS an Pl@ntNet. [API-Konditionen](https://my.plantnet.org/pricing) · [Anbieterbedingungen](https://my.plantnet.org/terms_of_use). Kein automatischer Key-Test, keine Serveranfrage durch bloße Auswahl. Online-Gerätetest offen.
+- **Offline ViT-B:** ausschließlich das größere, lokal mitgelieferte Pl@ntNet-ViT-B-Modell (7.806 Modellklassen); kein Modell-Download zur Laufzeit. MobileNet wurde nach dem Nutzervergleich entfernt. Keine besondere Deutschland-Genauigkeitsgarantie.
+- **Online Mitteleuropa** (regional für Deutschland empfohlen) und **Online Weltflora:** eigener verschlüsselt gespeicherter API-Key, optional, keine automatische Umschaltung. In Einstellungen → Pflanzenerkennung kann die wiederholte Foto-Rückfrage ausdrücklich abgeschaltet werden; bei gewähltem Online-Modus wird dann erst nach einer neuen bewussten Kamera-/Galerieauswahl direkt gesendet. Standard: Einzelbestätigung. Schlüssel löschen/ersetzen setzt Direktversand zurück. Nur neu codierte JPEG-Bildpixel via HTTPS zu Pl@ntNet, keine EXIF/GPS/Originaldateinamen. [API-Konditionen](https://my.plantnet.org/pricing) · [Anbieterbedingungen](https://my.plantnet.org/terms_of_use).
+- Deutsche Bezeichnungen stehen zuerst, der wissenschaftliche Name darunter. 7.314 lokale Namenseinträge aus zwei CC-BY-4.0-GBIF-Datensätzen (2.878/7.806 Modelllabels zugeordnet); fehlende deutsche Namen werden nicht erfunden. Die Namensliste verändert weder Klassen noch Scores.
+- Anklickbare Pflanzenvorschläge führen zu einem unabhängigen Offline-Atlas. Sechs illustrierte Steckbriefe zum Start, Namenssuche und historischer Rote-Liste-Stand (2018), wenn belegt. Bei anderen Arten klar gekennzeichnete Teilinformationen. Quellen und Lizenzen in der App. **Keine Verzehrfreigabe.**
 
-## Erstes Entwicklungs-Arbeitspaket (31.12.2026)
+## Weitere Funktionen
 
-- [x] Startseite mit eigenem Outdoor-Design und transparent gekennzeichneten geplanten Modulen.
-- [x] Pflanzenkamera / Foto aus Galerie: lokale ONNX-Inferenz mit Pl@ntNet MobileNetV4-Hybrid-M (7.806 Modellklassen aus Südwesteuropa). Fünf unbestätigte wissenschaftliche Artvorschläge, Modellwerte und Gattung/Familie. Keine automatische Verzehrfreigabe. Modell, Namen und Lizenztext bei Build in der APK mitgeliefert; keine nachträgliche Internetverbindung erforderlich.
-- [x] Drei individuelle Packlisten (Tageswanderung, Übernachtung, Notfallvorsorge), Personenanzahl und Tage. Bedarf = Gruppenmenge, pro Person oder pro Person/Tag. Eigene Einträge, Bestand und Packzustand lokal bearbeiten. Mengen sind Planungseinheiten, keine Empfehlungen für Wasser-/Kalorienbedarf.
-- [x] Mein Equipment: gemeinsamer lokaler Bestand für die Gegenstände in den Packlisten.
-- [x] Eigene Videos: vom Handy importierte Kopien im privaten internen App-Speicher, frei benennen, alphabetisch anzeigen, abspielen und nach Bestätigung die App-Kopie entfernen. Originaldateien bleiben unverändert. Kein Upload. Die Wiedergabe hängt von den Android-Codecs ab.
-- [x] Automatisch ausgelöste CI: Build 0.1.3, 15/15 Unit-Tests, ONNX-Funktionsprüfung auf synthetischen Inputs, signierte APK, Modell-Assets und Offline-Berechtigungen geprüft. [Entwicklungs-Testpaket (ZIP, ca. 105 MB, zeitlich begrenzt)](https://github.com/13HN2709/Rocky-Survival/actions/runs/52866989900/artifacts/18287888818).
-- [ ] Echte Geräteprüfung auf S22/Razr, insbesondere Offline-Pflanzenkamera, Packlisten und private Videokopien.
-- [ ] Geprüfte Pflanzensteckbriefe und frei nutzbare Referenzbilder für Deutschland, Verwechslungen und Sicherheitsinformationen; Tarp-/Knotentechniken, Erste Hilfe, Trinkwasser, Orientierung, Notfallvorsorge und Checklisten-Ausbau.
+- Drei individuell anpassbare Packlisten, Personenanzahl und Tage, Gruppen-/Person-/Personentag-Bedarf, Bestand und Packzustand. Planungseinheiten statt vorgegebener Trinkwasser- oder Nahrungsmengen.
+- Mein Equipment, gemeinsamer lokaler Bestand.
+- Eigene Videos: lokal kopieren, benennen, abspielen und nur die App-Kopie nach Bestätigung entfernen. Keine Übertragung, Originale bleiben unberührt.
+- Weitere Module (Tarp/Knoten, Wasser, Orientierung, Erste Hilfe, Notfallvorsorge) in Vorbereitung.
 
-**Wichtig:** Das Erkennungsmodell kann falsch liegen, auch bei hohen Modellwerten. Kein Ergebnis darf als Essbarkeits-, Heilmittel- oder Pilzbestätigung verstanden werden. Ohne sichere fachliche Bestimmung nichts verzehren. Fachinformationen und Lebensgefahren werden separat anhand belastbarer Quellen bearbeitet, nicht vom Modell generiert.
+## Entwicklungsstand
 
-Details: [Roadmap](docs/ROADMAP.md) · [Datenquellen und Sicherheit](docs/SAFETY_AND_SOURCES.md) · [Build](docs/BUILD.md) · [aktueller Entwicklungsstand](docs/CURRENT_HANDOFF.md)
+- [x] #5: 28 Unit-Tests, zwei geprüfte Modellpfade und Signatur/Assets, [Testpaket, 449 MB ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/52872086642/artifacts/18291546392). Beide Offline-Modelle und beide Online-Modi am Handy tatsächlich benutzt. Fünf beschriftete Referenzfotos vergleichend getestet; keine allgemeine Genauigkeitsmessung.
+- [x] Aufräumpaket auf Development vorbereitet: drei Modi, Begrüßungsbild, Menü, deutsche Namen, Atlas, optionaler Direktversand. Neuer CI-/Gerätetest offen.
+- [ ] Flugmodus, Kamera, Datenmigration, Schlüsselersatz/-löschung, Direktversand an/aus, Menü/Atlas, Packlisten und private Videokopien am Handy prüfen.
+- [ ] Weitere fachlich belegte Steckbriefe und unabhängige Deutschland-Modellqualifizierung. Kein Store-Release/Main-Push.
 
-Pl@ntNet-Modell: [Apache-2.0, offizielles Modell](https://huggingface.co/PlantNet/mobilenetv4-hybrid-m-plantclef2024). Die ONNX Runtime ist MIT-lizenziert. Eigene App-Lizenz separat zu entscheiden; das öffentliche Repository bedeutet nicht automatisch die Freigabe sämtlicher eigener Bestandteile unter einer bestimmten Lizenz.
+**Wichtig:** Das Modell kann auch mit hohen Werten falsch liegen. Jeder Vorschlag bleibt unbestätigt. Keine Pflanze, Frucht oder Pilz auf Grundlage einer Fotoauswertung essen oder selbst als Heilmittel verwenden.
+
+[Roadmap](docs/ROADMAP.md) · [Datenquellen und Sicherheit](docs/SAFETY_AND_SOURCES.md) · [Build](docs/BUILD.md) · [Übergabe](docs/CURRENT_HANDOFF.md)
+
+[Pl@ntNet ViT-B, Apache-2.0](https://huggingface.co/PlantNet/vit_base_patch14_reg4_dinov2_lvd142m.pc24_all), ONNX Runtime MIT. App-Lizenz separat zu entscheiden. Fotos und Datensätze haben ihre eigenen angegebenen Lizenzen.

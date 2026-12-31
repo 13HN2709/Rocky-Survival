@@ -31,14 +31,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch and verify pinned offline PlantNet assets
+      - name: Fetch verified ONNX Runtime licenses
         run: bash scripts/prepare_model.sh
-      - name: Check real ONNX graph on synthetic offline input (CPU host only)
-        run: |
-          python3 -m venv "$RUNNER_TEMP/rocky-model-env"
-          "$RUNNER_TEMP/rocky-model-env/bin/pip" install --only-binary=:all: onnxruntime==1.32.0 numpy==2.4.4
-          "$RUNNER_TEMP/rocky-model-env/bin/python" scripts/model_smoke.py
-      - name: Export and verify optional offline ViT-B teacher
+      - name: Export and verify sole offline ViT-B model
         run: bash scripts/prepare_teacher_assets.sh
       - name: Unit tests (image inputs, ranking, pack list and recognition modes)
         run: |
@@ -57,7 +52,7 @@ jobs:
           assert files, "Missing test reports"
           roots = [ET.parse(f).getroot() for f in files]
           counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
-          assert counts["tests"] >= 28 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          assert counts["tests"] >= 31 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
           print("Verified unit test results:", counts)
           PY
       - name: Compile signed development APK if repository keys are configured

@@ -1,0 +1,111 @@
+[
+  {
+    "scientific": "Bellis perennis L.",
+    "name": "Gänseblümchen",
+    "genus": "Bellis",
+    "family": "Asteraceae",
+    "image": "bellis.jpg",
+    "credit": "AnRo0002 · CC0 1.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:20130413Bellis_perennis.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "traits": "Niedrige Blattrosette mit spatelförmigen Blättern. Ein einzelnes Blütenköpfchen sitzt jeweils auf einem blattlosen Stiel: gelbe Mitte und weiße, gelegentlich rosa angehauchte Zungenblüten.",
+    "habitat": "Rasen, Wiesen und Weiden. Vor allem April bis Oktober, bei milder Witterung auch außerhalb dieser Zeit.",
+    "compare": "Andere Bellis-Arten und kleine Korbblütler können ähnlich aussehen. Ganze Pflanze und Blätter vergleichen.",
+    "use": "Blüten des eindeutig bestimmten Gänseblümchens sind aus der Wildkräuterküche bekannt; keine Verzehrfreigabe anhand eines Fotos.",
+    "sources": [
+      "https://floraweb.de/php/artenhome.php?suchnr=814",
+      "https://www.bzfe.de/fileadmin/resources/eif/5582_eif_2015_03_04_gesamt.pdf#page=40"
+    ]
+  },
+  {
+    "scientific": "Plantago lanceolata L.",
+    "name": "Spitzwegerich",
+    "genus": "Plantago",
+    "family": "Plantaginaceae",
+    "image": "plantago.jpg",
+    "credit": "Steffen Bauer / SaatPilot · CC BY 4.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Plantago_lanceolata_(ribwort_plantain),_rosette_of_narrow_ribbed_leaves_with_flower_spikes_on_long_stalks_in_grass_(SaatPilot).jpg",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "traits": "Schmale, längliche Blätter in einer bodennahen Rosette mit mehreren kräftigen Längsnerven. Lange, blattlose Blütenstiele tragen kompakte Ähren mit hellen Staubblättern.",
+    "habitat": "Wiesen, Weiden und Wegränder. Blüte meist Mai bis September.",
+    "compare": "Andere Wegerich-Arten, etwa Breit- oder Mittlerer Wegerich, unterscheiden sich unter anderem durch Blattform und Blütenstand. Nicht allein nach einem Merkmal bestimmen.",
+    "use": "Das BZfE beschreibt Blätter und Knospen als traditionelle Wildküchen-Zutaten nach sicherer Bestimmung. Keine Anwendung als Heilmittel ohne Fachrat.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?name-use-id=4320",
+      "https://www.bzfe.de/presse/pressemeldungen-archiv/wildkraeuterkueche-mit-dem-spitzwegerich"
+    ]
+  },
+  {
+    "scientific": "Urtica dioica L.",
+    "name": "Große Brennnessel",
+    "genus": "Urtica",
+    "family": "Urticaceae",
+    "image": "urtica.jpg",
+    "credit": "Emőke Dénes · CC BY-SA 4.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Urtica_dioica_W137.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "traits": "Aufrechte Stängel mit Brennhaaren; gegenständige, gezähnte, meist herzförmig ansetzende Blätter. Kleine grünliche Blüten in längeren Rispen.",
+    "habitat": "Feuchte bis frische, oft nährstoffreiche Säume, Gebüsche und Auwälder. Blüte überwiegend Juli bis Oktober.",
+    "compare": "Kleine Brennnessel und andere Urtica-Arten sowie Taubnesseln mit ähnlichen Blättern. Brennhaare nicht durch Hautkontakt testen.",
+    "use": "Brennhaare können schmerzhaft reizen. Brennnessel wird als Wildküchen-Zutat beschrieben; nur nach sicherer fachlicher Bestimmung und geeigneter Verarbeitung.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?name-use-id=13748",
+      "https://www.bzfe.de/presse/pressemeldungen-archiv/wildkraeuterkueche-mit-der-taubnessel",
+      "https://www.bzfe.de/presse/pressemeldungen-archiv/suppenkueche-im-fruehling"
+    ]
+  },
+  {
+    "scientific": "Trifolium pratense L.",
+    "name": "Rotklee · Wiesen-Klee",
+    "genus": "Trifolium",
+    "family": "Fabaceae",
+    "image": "trifolium.jpg",
+    "credit": "4028mdk09 · CC BY-SA 3.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Bl%C3%BCte_des_Rotklee.JPG",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "traits": "Dreiteilige Blätter mit eiförmigen Fiederblättchen, oft hell gezeichnet. Rundliche bis eiförmige Köpfe aus zahlreichen rosa bis roten Schmetterlingsblüten.",
+    "habitat": "Vorwiegend Wiesen und Weiden. Blüte meist Juni bis September.",
+    "compare": "Der botanische Verein nennt unter anderem Mittleren Klee und Erdbeerklee als ähnliche Arten. Blüten, Blätter und Nebenblätter gemeinsam prüfen.",
+    "use": "Eine für diese App fachlich belegte Verzehr- oder Heilmittelbeschreibung liegt noch nicht vor. Nicht aus dem Erkennungsergebnis ableiten.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?suchnr=6057",
+      "https://botanik-bochum.de/pflanzenbilder/Trifolium_pratense.htm"
+    ]
+  },
+  {
+    "scientific": "Fagus sylvatica L.",
+    "name": "Rotbuche",
+    "genus": "Fagus",
+    "family": "Fagaceae",
+    "image": "fagus.jpg",
+    "credit": "Aethonatic · CC0 1.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Fagus_sylvatica_leaves_-_16_June_2025.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "traits": "Laubbaum mit ovalen, glänzenden Blättern und leicht gewelltem Rand. Dreikantige Bucheckern reifen in einem stacheligen Fruchtbecher.",
+    "habitat": "Laub- und Mischwälder. Früchte im Herbst; Blüte im Frühjahr.",
+    "compare": "Hainbuche, andere Buchen und ähnlich geformte Laubblätter. Blattrand, Knospen, Rinde und Früchte gemeinsam prüfen.",
+    "use": "Bucheckern dienten historisch auch als Nahrung. Laut BZfE sind rohe Bucheckern leicht giftig; sicher bestimmte Bucheckern vor der Verwendung erhitzen. Keine Verzehrfreigabe für die fotografierte Pflanze.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?suchnr=2357",
+      "https://www.bzfe.de/presse/pressemeldungen-archiv/bucheckern-sammeln-und-verarbeiten"
+    ]
+  },
+  {
+    "scientific": "Digitalis purpurea L.",
+    "name": "Roter Fingerhut",
+    "genus": "Digitalis",
+    "family": "Plantaginaceae",
+    "image": "digitalis.jpg",
+    "credit": "H. Zell · CC BY-SA 3.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Digitalis_purpurea_003.JPG",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "traits": "Im ersten Jahr Blattrosette; später hoher, aufrechter Blütenstand. Rosa bis purpurfarbene, glockenartige Blüten mit dunkleren Flecken innen.",
+    "habitat": "Lichte Wälder, Waldschläge und Gärten. Blüte im Sommer, überwiegend Juni bis August.",
+    "compare": "Andere Fingerhut-Arten können sehr ähnlich aussehen; vor dem Blühen ist die Zuordnung besonders schwierig. Nicht verzehren.",
+    "use": "GIFTIG: Blätter, Blüten und Samen enthalten herzwirksame Stoffe. Verschlucken kann zu schweren Vergiftungen führen. Nicht essen oder selbst als Heilmittel verwenden; bei Verdacht auf Einnahme Giftnotruf oder ärztlichen Rat einholen, bei schweren Symptomen 112.",
+    "sources": [
+      "https://www.floraweb.de/php/artenhome.php?suchnr=1964",
+      "https://www.bfr.bund.de/bfr-giftgarten/roter-fingerhut/"
+    ]
+  }
+]

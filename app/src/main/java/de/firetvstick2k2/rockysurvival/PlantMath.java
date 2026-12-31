@@ -6,7 +6,7 @@ import java.util.List;
 
 /** Model input normalization and ranking, without any edibility inference. */
 public final class PlantMath {
-    static final int SIZE=512, TEACHER_SIZE=518, CLASSES=7806;
+    static final int TEACHER_SIZE=518, CLASSES=7806;
     private static final float[] MEAN={0.485f,0.456f,0.406f};
     private static final float[] STD={0.229f,0.224f,0.225f};
     private PlantMath(){}
@@ -36,9 +36,6 @@ public final class PlantMath {
         return result;
     }
     static int clipped(double value){return (int)Math.max(0,Math.min(255,Math.round(value)));}
-    public static float[] preprocess(int[] rgb,int width,int height){
-        return preprocessRegion(rgb,width,height,SIZE,SIZE,0,0,SIZE);
-    }
     // Teacher's config uses short-edge 518 and centered 518 square crop.
     // Compute only crop coefficients, avoiding huge resized panoramas.
     static int[] teacherGeometry(int width,int height){

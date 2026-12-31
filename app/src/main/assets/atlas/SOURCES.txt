@@ -1,0 +1,19 @@
+Rocky Survival – Offline-Pflanzenatlas, Stand 31.12.2026
+Die Steckbrieftexte sind eigenständige Zusammenfassungen aus den verlinkten Fachquellen, keine Bestimmung oder Verzehrfreigabe. Foto- und Namensquellen getrennt.
+Deutsche Namen und historische Rote-Liste-Kategorien:
+Metzing D et al. (2026), Red List Vascular Plants (2018, Germany), Version 1.4, Hortus botanicus Leiden, DOI https://doi.org/10.15468/dntyqe, via GBIF am 31.12.2026, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Diewald W, Ahlmer W (2026), Taxon list of vascular plants from Bavaria, Germany compiled in the context of the BFL project, Staatliche Naturwissenschaftliche Sammlungen Bayerns, DOI https://doi.org/10.48580/d45hp, via GBIF am 31.12.2026, CC BY 4.0.
+Auszüge: deutsche Namen auf eindeutigen exakten wissenschaftlichen Namen und eindeutigem Art-Binomen für abweichende Autorenangaben der Modelllabels; keine Ableitung von Essbarkeit, keine Umgewichtung der KI. Gefährdungsstatus nur aus exakter Deutschland-2018-Zuordnung; historische Rote Liste ist kein gesetzlicher Schutzstatus.
+DE-Archiv SHA256 b345fdf50e68d40aea2a13f362b1e1e81b3de789abf6467dfdde4cda35d8c8b8
+BAV-Archiv SHA256 c5bdc71469f46881b343ac74d826ee95d5fd1e3a1e5ddc7d57873f4106cdd2b7
+german_names.tsv SHA256 56e9a8443b11f69fe6222ce82b1766ab84ee886bb1c7684f3bba913dec5e9c84
+7314 Namenseinträge; 2878/7806 Modelllabels zugeordnet. Deutsche Namen sind nicht für jede mediterrane oder seltene Art verfügbar.
+
+Bildquellen (Web-Vorschaubilder, keine Inhaltsänderung durch Rocky):
+bellis.jpg: AnRo0002 · CC0 1.0; https://commons.wikimedia.org/wiki/File:20130413Bellis_perennis.jpg; https://creativecommons.org/publicdomain/zero/1.0/
+plantago.jpg: Steffen Bauer / SaatPilot · CC BY 4.0; https://commons.wikimedia.org/wiki/File:Plantago_lanceolata_(ribwort_plantain),_rosette_of_narrow_ribbed_leaves_with_flower_spikes_on_long_stalks_in_grass_(SaatPilot).jpg; https://creativecommons.org/licenses/by/4.0/
+urtica.jpg: Emőke Dénes · CC BY-SA 4.0; https://commons.wikimedia.org/wiki/File:Urtica_dioica_W137.jpg; https://creativecommons.org/licenses/by-sa/4.0/
+trifolium.jpg: 4028mdk09 · CC BY-SA 3.0; https://commons.wikimedia.org/wiki/File:Bl%C3%BCte_des_Rotklee.JPG; https://creativecommons.org/licenses/by-sa/3.0/
+fagus.jpg: Aethonatic · CC0 1.0; https://commons.wikimedia.org/wiki/File:Fagus_sylvatica_leaves_-_16_June_2025.jpg; https://creativecommons.org/publicdomain/zero/1.0/
+digitalis.jpg: H. Zell · CC BY-SA 3.0; https://commons.wikimedia.org/wiki/File:Digitalis_purpurea_003.JPG; https://creativecommons.org/licenses/by-sa/3.0/
+Willkommensbild welcome.jpg: KI-generierte Camping-Szene für Rocky Survival, kein botanisches Referenzbild; JPEG-Komprimierung.

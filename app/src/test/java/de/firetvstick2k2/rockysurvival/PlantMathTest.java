@@ -5,8 +5,8 @@ import static org.junit.Assert.*;
 
 public class PlantMathTest {
     @Test public void constantColorChannels(){
-        float[] p=PlantMath.preprocess(new int[]{0xffff8000},1,1);
-        int n=512*512;
+        float[] p=PlantMath.preprocessTeacher(new int[]{0xffff8000},1,1);
+        int n=518*518;
         assertEquals(3*n,p.length);
         for(int i:new int[]{0,300,65535,n-1}){
             assertEquals((1f-.485f)/.229f,p[i],1e-5f);
@@ -16,11 +16,11 @@ public class PlantMathTest {
     }
     @Test public void rectangularSolidAndFiniteEdges(){
         int[] b={0xff0055aa,0xff0055aa,0xff0055aa,0xff0055aa,0xff0055aa,0xff0055aa};
-        float[] p=PlantMath.preprocess(b,3,2);
+        float[] p=PlantMath.preprocessTeacher(b,3,2);
         for(float u:p)assertTrue(Float.isFinite(u));
-        assertEquals((85f/255f-.456f)/.224f,p[512*512+20],1e-5f);
+        assertEquals((85f/255f-.456f)/.224f,p[518*518+20],1e-5f);
     }
-    @Test(expected=IllegalArgumentException.class) public void rejectsWrongDimensions(){PlantMath.preprocess(new int[3],2,2);}
+    @Test(expected=IllegalArgumentException.class) public void rejectsWrongDimensions(){PlantMath.preprocessTeacher(new int[3],2,2);}
     @Test public void stableRankAndExtremeLogits(){
         float[] logits=new float[7806];
         logits[6]=10000;logits[12]=9999;logits[9]=9999;
