@@ -80,9 +80,20 @@ jobs:
           python3 scripts/verify_apk.py "$apk"
           tools="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.1.0"
           "$tools/aapt" dump permissions "$apk" | tee "$RUNNER_TEMP/rocky-survival-permissions.txt"
-          if grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/rocky-survival-permissions.txt"; then
-            echo "Unexpected INTERNET permission"; exit 1
-          fi
+          python3 - "$RUNNER_TEMP/rocky-survival-permissions.txt" <<'PY'
+          import pathlib, re, sys
+          report = pathlib.Path(sys.argv[1]).read_text()
+          assert report.startswith("package: de.firetvstick2k2.rockysurvival"), "Unexpected permission report"
+          lines = [line for line in report.splitlines() if line.startswith("uses-permission")]
+          parsed = [re.fullmatch(r"uses-permission[^:]*:\s*name='([^']+)'.*", line) for line in lines]
+          assert all(parsed), "Unrecognized permission line"
+          actual = {m.group(1) for m in parsed}
+          assert "android.permission.INTERNET" not in report and "android.permission.ACCESS_NETWORK_STATE" not in report, "Network permission found"
+          allowed = {"de.firetvstick2k2.rockysurvival.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+          unexpected = actual - allowed
+          assert not unexpected, f"Unexpected APK permissions: {sorted(unexpected)}"
+          print("Offline permission allowlist verified:", sorted(actual))
+          PY
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee dist/SIGNER.txt
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/rocky-survival-badging.txt"
           grep -F "package: name='de.firetvstick2k2.rockysurvival' versionCode='$GITHUB_RUN_NUMBER' versionName='0.1.$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/rocky-survival-badging.txt"

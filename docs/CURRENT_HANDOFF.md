@@ -11,3 +11,8 @@
 - [x] SDK-Setup wie im bereits grün verifizierten Schwesterprojekt ergänzt; CI-Reportprüfung (mindestens 15 Tests, keine Fehler/Skips), Paket-/Versions-/Debug-Prüfung ergänzt. Nur Development, keine Änderungen am App-Code und an Main.
 - [x] Nutzer meldet Signing-Secrets in GitHub eingerichtet; Werte wurden nicht eingesehen. Signer noch nicht verifiziert.
 - [ ] Automatisch folgenden CI-Lauf einschließlich Modell-Smoke, Android-Tests, Signatur, APK-Hash und Artefakt verifizieren. Echte Gerätetests bleiben offen.
+
+## Nach Run #2 – tatsächliche Prüfungen und Offline-Gate
+- [x] SDK-Setup funktioniert, ONNX-Host-Smoke mit 7806 Outputs pro synthetischer Eingabe, Modell-/Label-/Lizenzdigests und 15/15 Unit-Tests; assembleRelease erfolgreich. Modell und native ABI-Dateien im APK verifiziert.
+- [x] CI hat die Auslieferung wegen transitive INTERNET/ACCESS_NETWORK_STATE-Berechtigungen gestoppt. Manifest entfernt beide ausdrücklich, APK-Prüfung akzeptiert nur die eigene AndroidX-interne Receiver-Berechtigung. Keine Netz-API im eigenen Java-Code gefunden; echte Offline-Nutzung weiterhin am Gerät prüfen.
+- [ ] #3: vollständige Prüfung des zusammengeführten Manifests, Signatur, Zipalign, SHA256 und Artefakt. Keine Auslieferung von #2, kein Main-Push.
