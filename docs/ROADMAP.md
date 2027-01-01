@@ -60,4 +60,9 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 ## Paket #10 – Eigene Videos organisieren
 - [x] Frei benennbare lokale Kategorien (z. B. Tarp-Setups, Verpflegung, Medizin), Ordnerübersicht mit Anzahl, Rücknavigation; Import direkt in geöffnete Kategorie, vorhandene Videokopien unter „Ohne Kategorie“ und per Auswahl verschiebbar. Umbenennen/Entfernen einer Kategorie löscht keine Videodateien; enthaltene Kopien zurück zu „Ohne Kategorie“. Player-Vor/Zurück nur innerhalb derselben Kategorie.
 - [x] Bisheriger Index bleibt kompatibel: UUID, Name, Dateigröße, private Mediendatei und Wiedergabeposition unverändert. Kategorie-Metadaten gemeinsam mit Index gespeichert; keine physischen Ordner, kein Netz, keine neuen Berechtigungen.
-- [ ] CI (70 Tests erwartet) und Geräteprüfung mit bestehenden importierten Videos. Keine Main- oder Store-Veröffentlichung.
+- [x] #10 CI grün: 70 Tests, signiertes Testpaket, Modell-/Atlas-Gates, Berechtigungsprüfung und 16K-Zipalign erfolgreich.
+- [ ] Geräteprüfung mit bestehenden importierten Videos. Keine Main- oder Store-Veröffentlichung.
+
+## Später – echte Notfallküche (01.01.2027, geplant)
+- [ ] Offline-Rezeptbuch weiter ausbauen: günstige, haltbare Vorratszutaten, möglichst wenige Zutaten und genaue Mengen/Portionen; einfache Schritte, Kochzeit, Trinkwasser- und Brennstoffbedarf, Campingkocher sowie kalte Gerichte ohne Kochenergie. Rezeptfilter nach Zutaten, verfügbarer Ausrüstung und Zeit als spätere Idee. Quellen und Lebensmittelhygiene prüfen, keine Wildpflanzen-/Pilzfreigabe, keine medizinischen Heilversprechen oder Versorgungsgarantie. Keine Spielrezepte oder fremden Rezeptbuchtexte übernehmen.
+- [ ] Umsetzung später nach Gecko; derzeit nur dokumentieren, keine App-Änderung.
