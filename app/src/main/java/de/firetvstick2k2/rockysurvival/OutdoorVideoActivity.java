@@ -54,7 +54,7 @@ public final class OutdoorVideoActivity extends Activity {
     private final Handler main=new Handler(Looper.getMainLooper());
     private VideoStore store;
     private SharedPreferences resume;
-    private List<VideoStore.Entry> queue;
+    private List<VideoCatalog.Entry> queue;
     private int index,aspect=0,speed=1;
     private boolean texture=true,fullscreen,visible,firstFrame,hasVideo,selectedVideo,tracksKnown,failed,ended,firstStart=true,muted;
     private long position=-1,readySince=0;
@@ -90,7 +90,7 @@ public final class OutdoorVideoActivity extends Activity {
         previousOrientation=getRequestedOrientation();previousBrightness=getWindow().getAttributes().screenBrightness;
         String id=state==null?getIntent().getStringExtra(EXTRA_ID):state.getString(EXTRA_ID);
         try{
-            queue=store.all();index=-1;
+            queue=store.queueFor(id);index=-1;
             for(int i=0;i<queue.size();i++)if(queue.get(i).id().equals(id)){index=i;break;}
             if(index<0)throw new IllegalArgumentException("Video unavailable");
         }catch(Exception e){Toast.makeText(this,"Videokopie nicht gefunden.",Toast.LENGTH_LONG).show();finish();return;}
@@ -188,7 +188,7 @@ public final class OutdoorVideoActivity extends Activity {
         failed=false;ended=false;firstFrame=false;hasVideo=false;selectedVideo=false;tracksKnown=false;readySince=0;
         diagnosis.setVisibility(View.GONE);output.setCustomErrorMessage(null);resetZoom();
         try{
-            VideoStore.Entry entry=queue.get(index);
+            VideoCatalog.Entry entry=queue.get(index);
             File file=store.file(entry).getCanonicalFile();
             File allowed=new File(getFilesDir(),"own_videos").getCanonicalFile();
             if(!allowed.equals(file.getParentFile())||!file.isFile()||file.length()!=entry.bytes())

@@ -15,7 +15,7 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 
 - Drei individuell anpassbare Packlisten, Personenanzahl und Tage, Gruppen-/Person-/Personentag-Bedarf, Bestand und Packzustand. Planungseinheiten statt vorgegebener Trinkwasser- oder Nahrungsmengen.
 - Mein Equipment, gemeinsamer lokaler Bestand.
-- Eigene Videos: lokal kopieren, benennen, mit dem Media3-basierten RMC-DivX-Ansatz abspielen und nur die App-Kopie nach Bestätigung entfernen. Eigene Playerseite mit umschaltbarer Texture-/Surface-Bildausgabe, Vollbild, Format/Zoom, Tempo, Spulen, Ton, Video-Wechsel, Resume und sichtbarkeitsgebundener Display-Wachhaltung. Keine Übertragung, Originale bleiben unberührt.
+- Eigene Videos: lokal kopieren, benennen, frei benennbare Kategorien anlegen/umbenennen und bestehende Videos ohne erneutes Kopieren verschieben, mit dem Media3-basierten RMC-DivX-Ansatz abspielen und nur die App-Kopie nach Bestätigung entfernen. Eigene Playerseite mit umschaltbarer Texture-/Surface-Bildausgabe, Vollbild, Format/Zoom, Tempo, Spulen, Ton, Video-Wechsel, Resume und sichtbarkeitsgebundener Display-Wachhaltung. Keine Übertragung, Originale bleiben unberührt.
 - **Outdoor-Wissen**: 19 eigenständige Offline-Ratgeber in sieben Bereichen, darunter fünf einfache Outdoor-Rezepte (Pfannenbrot, Wasser-Haferbrei, Rote-Linsen-Suppe, Couscous mit Dosenbohnen, Bohnensalat ohne Kocher). Themennavigation, Stichwortsuche, lokale Merkliste, Notruf-Info und Hinweise/Quellen je Artikel. Vollständige Texte offline; externe Quellen nur auf Wunsch im Browser.
 - Weitere Module (illustrierte Tarp-Varianten und Knoten, Equipment-Ausbau, Kompass/GPS/Karte, weitere fachlich geprüfte Erste-Hilfe-Informationen) in Vorbereitung.
 
@@ -25,7 +25,8 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 - [x] #6: 31 Tests, Signatur/Assets, [APK-ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/52883861987/artifacts/18295783476); Nutzer bestätigt Startseite, Menü/Packliste/Atlas-Namenssuche und Videoimport am Handy. Video: Ton vorhanden, Bild bei allen Videos schwarz.
 - [x] #7 Player- und Lexikon-Paket: 47 Tests, Signatur geprüft und [Testpaket geliefert](https://github.com/13HN2709/Rocky-Survival/actions/runs/52889173081/artifacts/18298208368). Videofunktion ausdrücklich am Handy bestätigt; Online-Rotklee und Offline-Fingerhut-Ergebnis nach Bildschirmfoto bestätigt.
 - [x] #8 Alltags-Suche, lokale Gruppen-Steckbriefe, Kartoffel, Hintergrundarbeit und Abbruch: 54 Unit-Tests und signierte APK tatsächlich grün, Geräteprüfung offen. Zehn quellenbelegte Startprofile, Nutzer kann deutsche Online-Auszüge lokal speichern; keine KI-Essbarkeitsentscheidung.
-- [x] #9 Offline-Ratgeber und fünf Original-Rezeptbeispiele vorbereitet. CI und Geräteprüfung offen.
+- [x] #9 Offline-Ratgeber und fünf Original-Rezeptbeispiele: 62 Unit-Tests, signiertes Testpaket, Modell- und Atlas-Gates erfolgreich.
+- [x] #10 Videokategorien vorbereitet: vorhandene Videos erscheinen unter „Ohne Kategorie“, eigene Kategorien und Zuordnung per „Verschieben“, Kategorie entfernen ohne Dateilöschung. CI/Gerätetest offen.
 - [ ] Flugmodus, Kamera, Datenmigration, Schlüsselersatz/-löschung, Direktversand an/aus, Menü/Atlas, Packlisten und private Videokopien am Handy prüfen.
 - [ ] Weitere fachlich belegte Steckbriefe und unabhängige Deutschland-Modellqualifizierung. Kein Store-Release/Main-Push.
 

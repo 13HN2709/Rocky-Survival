@@ -75,6 +75,7 @@ public final class MainActivity extends Activity {
     private String guideQuery="",guideArticleId="";
     private boolean guideFavoritesOnly;
     private boolean importingVideo=false;
+    private String videoCategory=VideoCatalog.ROOT,videoImportCategory=VideoCatalog.ROOT;
     private PackingStore.Plan plan;
     private LinearLayout body;
     private String page=HOME, plantStatus="Ein einzelnes, gut fokussiertes Pflanzenfoto wählen oder aufnehmen.";
@@ -94,6 +95,8 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         if(state!=null){
             page=state.getString("page",HOME);if("player".equals(page))page=VIDEOS;if(PROFILE.equals(page))page=ATLAS;if("settings".equals(page))page=SETTINGS;
+            videoCategory=state.getString("videoCategory",VideoCatalog.ROOT);
+            videoImportCategory=state.getString("videoImportCategory",VideoCatalog.ROOT);
             guideCategory=OutdoorGuide.Category.fromKey(state.getString("guideCategory"));
             guideQuery=state.getString("guideQuery","");
             guideArticleId=state.getString("guideArticleId","");
@@ -124,6 +127,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);out.putString("page",page);
+        out.putString("videoCategory",videoCategory);out.putString("videoImportCategory",videoImportCategory);
         if(guideCategory!=null)out.putString("guideCategory",guideCategory.name());
         out.putString("guideQuery",guideQuery);out.putString("guideArticleId",guideArticleId);
         out.putBoolean("guideFavoritesOnly",guideFavoritesOnly);
@@ -143,6 +147,7 @@ public final class MainActivity extends Activity {
         cancelAtlasSearch();cancelArticle();atlasWorker.shutdownNow();articleWorker.shutdownNow();imageWorker.shutdownNow();imageCache.evictAll();worker.shutdownNow();super.onDestroy();
     }
     @Override public void onBackPressed(){
+        if(VIDEOS.equals(page)&&!VideoCatalog.ROOT.equals(videoCategory)){videoCategory=VideoCatalog.ROOT;render();return;}
         if(GUIDE_DETAIL.equals(page)){open(GUIDE);return;}
         if(PROFILE.equals(page)){open(profileBack);return;}
         if(RECOGNITION.equals(page)){open(SETTINGS);return;}
@@ -189,6 +194,7 @@ public final class MainActivity extends Activity {
     private void open(String dest){
         if(ATLAS.equals(page)&&!ATLAS.equals(dest))cancelAtlasSearch();
         if(PROFILE.equals(page)&&!PROFILE.equals(dest))cancelArticle();
+        if(VIDEOS.equals(dest)&&!VIDEOS.equals(page))videoCategory=VideoCatalog.ROOT;
         page=dest;render();
     }
     private void render(){
@@ -654,7 +660,10 @@ public final class MainActivity extends Activity {
             if(result==RESULT_OK&&data!=null&&data.getData()!=null)identify(data.getData(),null);
             else {photoModeAtSelection=null;photoDirectAtSelection=false;}
         }
-        if(request==PICK_VIDEO&&result==RESULT_OK&&data!=null&&data.getData()!=null)nameVideo(data.getData());
+        if(request==PICK_VIDEO){
+            String target=videoImportCategory;videoImportCategory=VideoCatalog.ROOT;
+            if(result==RESULT_OK&&data!=null&&data.getData()!=null)nameVideo(data.getData(),target);
+        }
         if(request==CAMERA){
             if(result==RESULT_OK&&cameraFile!=null&&cameraFile.length()>0&&cameraUri!=null){
                 Uri uri=cameraUri;File file=cameraFile;
@@ -896,11 +905,12 @@ public final class MainActivity extends Activity {
 
     private void pickVideo(){
         if(importingVideo)return;
+        videoImportCategory=videoCategory;
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.setType("video/*");intent.addCategory(Intent.CATEGORY_OPENABLE);
-        try{startActivityForResult(intent,PICK_VIDEO);}catch(android.content.ActivityNotFoundException ex){toast("Kein Dateiauswahldienst vorhanden.");}
+        try{startActivityForResult(intent,PICK_VIDEO);}catch(android.content.ActivityNotFoundException ex){videoImportCategory=VideoCatalog.ROOT;toast("Kein Dateiauswahldienst vorhanden.");}
     }
-    private void nameVideo(Uri source){
+    private void nameVideo(Uri source,String requestedCategory){
         String name="Mein Outdoor-Video";
         try(android.database.Cursor cursor=getContentResolver().query(source,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){
             if(cursor!=null&&cursor.moveToFirst()&&!cursor.isNull(0)){
@@ -909,46 +919,124 @@ public final class MainActivity extends Activity {
         }catch(Exception ignored){}
         final EditText label=input(name,false,120);
         LinearLayout form=dialogForm();labelled(form,"Name in der App",label);
+        String categoryId,categoryName;
+        try{
+            VideoCatalog data=videos.catalog();
+            categoryId=data.existingOrRoot(requestedCategory);
+            VideoCatalog.Category category=data.category(categoryId);
+            categoryName=category==null?"Ohne Kategorie":category.name();
+        }catch(Exception e){toast("Videoverzeichnis kann nicht gelesen werden.");return;}
+        final String target=categoryId;
+        paragraph(form,"Ziel: "+categoryName,16,SAND);
         paragraph(form,"Die App legt eine eigene Kopie an. Das Original wird nicht verändert.",15,MUTED);
         AlertDialog d=new AlertDialog.Builder(this).setTitle("Video importieren").setView(form).setNegativeButton("Abbrechen",null).setPositiveButton("Kopieren",(v,i)->{
             String title=label.getText().toString().trim();
             if(title.isEmpty()){toast("Bitte einen Namen eingeben.");return;}
-            importVideo(source,title);
+            importVideo(source,title,target);
         }).create();d.show();
     }
-    private void importVideo(Uri source,String name){
+    private void importVideo(Uri source,String name,String categoryId){
         if(importingVideo)return;
-        importingVideo=true;page=VIDEOS;render();
+        importingVideo=true;page=VIDEOS;videoCategory=categoryId;render();
         worker.execute(()->{
-            String error=null;
-            try{videos.add(source,name);}
-            catch(Exception e){error="Import nicht abgeschlossen. Prüfe freien internen Speicher und ob das Video lesbar ist.";}
-            String result=error;
+            String result;
+            try{
+                VideoCatalog.Entry item=videos.add(source,name,categoryId);
+                result=item.categoryId().equals(categoryId)?"Video lokal kopiert":"Kategorie entfernt. Video unter Ohne Kategorie gespeichert.";
+            }catch(Exception e){result="Import nicht abgeschlossen. Prüfe freien internen Speicher und ob das Video lesbar ist.";}
+            String message=result;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
                 importingVideo=false;
-                toast(result==null?"Video lokal kopiert":result);
+                toast(message);
                 if(VIDEOS.equals(page))render();
             });
         });
     }
     private void ownVideos(){
         body.addView(text("Eigene Videos",26,SAND,true));space(body,8);
-        paragraph(body,"Importierte Kopien bleiben auch nach Verschieben oder Löschen des Originals zugänglich. Beim Löschen der App gehen die Kopien verloren.",16,MUTED);
-        space(body,12);wideButton(body,importingVideo?"Video wird kopiert …":"+ Video importieren",()->pickVideo(),true);
         try{
-            List<VideoStore.Entry> list=videos.all();
-            if(list.isEmpty())paragraph(body,"Noch keine Videos. Importiere z. B. deine Tarp-Anleitungen.",16,MUTED);
-            for(VideoStore.Entry item:list){
-                LinearLayout c=card(body);c.addView(text(item.name(),20,SAND,true));
-                paragraph(c,String.format(Locale.GERMAN,"%.1f MB · interne Kopie",item.bytes()/1_000_000.0),15,MUTED);
-                space(c,7);wideButton(c,"▶ Abspielen",()->startActivity(new Intent(this,OutdoorVideoActivity.class).putExtra(OutdoorVideoActivity.EXTRA_ID,item.id())),true);
-                LinearLayout buttons=row();TextView rename=button("Umbenennen",()->renameVideo(item),false),remove=button("Entfernen",()->confirmVideoDelete(item),false);
-                buttons.addView(rename,new LinearLayout.LayoutParams(0,-2,1));spaceH(buttons,8);buttons.addView(remove,new LinearLayout.LayoutParams(0,-2,1));c.addView(buttons);
+            VideoCatalog data=videos.catalog();
+            videoCategory=data.existingOrRoot(videoCategory);
+            VideoCatalog.Category current=data.category(videoCategory);
+            if(current==null){
+                paragraph(body,"Lege Kategorien an, z. B. Tarp-Setups, Verpflegung oder Medizin. Verschieben ändert nur die Zuordnung; die Videokopien bleiben unverändert.",16,MUTED);
+                space(body,12);wideButton(body,"+ Neue Kategorie",()->editVideoCategory(null),true);
+                for(VideoCatalog.Category folder:data.categories()){
+                    int count=data.count(folder.id());
+                    wideButton(body,"▸  "+folder.name()+"  ("+count+")",()->{videoCategory=folder.id();render();},false);
+                }
+                body.addView(text("Ohne Kategorie  ("+data.count(VideoCatalog.ROOT)+")",21,SAND,true));space(body,8);
+            }else{
+                wideButton(body,"‹ Alle Kategorien",()->{videoCategory=VideoCatalog.ROOT;render();},false);
+                body.addView(text("▸  "+current.name()+"  ("+data.count(current.id())+")",22,SAND,true));space(body,8);
+                wideButton(body,"Kategorie verwalten",()->manageVideoCategory(current),false);
             }
+            TextView importer=button(importingVideo?"Video wird kopiert …":"+ Video importieren",()->pickVideo(),true);
+            importer.setEnabled(!importingVideo);body.addView(importer,new LinearLayout.LayoutParams(-1,-2));space(body,10);
+            List<VideoCatalog.Entry> list=data.inCategory(videoCategory);
+            if(list.isEmpty())paragraph(body,current==null?"Keine unsortierten Videos. Importiere ein Video oder öffne eine Kategorie.":"Noch keine Videos in dieser Kategorie. Importiere oder verschiebe Videos hierher.",16,MUTED);
+            for(VideoCatalog.Entry item:list){
+                LinearLayout c=card(body),titleRow=row();
+                titleRow.addView(text(item.name(),20,SAND,true),new LinearLayout.LayoutParams(0,-2,1));
+                LinearLayout buttons=row();
+                TextView play=button("▶ Abspielen",()->startActivity(new Intent(this,OutdoorVideoActivity.class).putExtra(OutdoorVideoActivity.EXTRA_ID,item.id())),true);
+                TextView move=button("Verschieben",()->moveVideo(item),false);
+                TextView more=button("⋯",()->new AlertDialog.Builder(this).setTitle(item.name())
+                    .setItems(new String[]{"Umbenennen","App-Kopie entfernen"},(d,i)->{if(i==0)renameVideo(item);else confirmVideoDelete(item);})
+                    .setNegativeButton("Schließen",null).show(),false);
+                more.setContentDescription("Weitere Videoaktionen");
+                titleRow.addView(more,new LinearLayout.LayoutParams(dp(50),-2));c.addView(titleRow);
+                paragraph(c,String.format(Locale.GERMAN,"%.1f MB · interne Kopie",item.bytes()/1_000_000.0),15,MUTED);
+                space(c,7);buttons.addView(play,new LinearLayout.LayoutParams(0,-2,1));spaceH(buttons,8);
+                buttons.addView(move,new LinearLayout.LayoutParams(0,-2,1));c.addView(buttons);
+            }
+            paragraph(body,"Nur Rocky-Survival-Kopien: Auch nach Löschen des Originals zugänglich. Deinstallation entfernt die App-Kopien.",14,MUTED);
         }catch(Exception e){warning(body,"Videoverzeichnis kann nicht gelesen werden. Keine Dateien wurden automatisch entfernt.");}
     }
-    private void renameVideo(VideoStore.Entry item){
+    private void editVideoCategory(VideoCatalog.Category category){
+        EditText name=input(category==null?"":category.name(),false,64);
+        LinearLayout form=dialogForm();labelled(form,"Name der Kategorie",name);
+        AlertDialog d=new AlertDialog.Builder(this).setTitle(category==null?"Neue Kategorie":"Kategorie umbenennen")
+            .setView(form).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();
+        d.setOnShowListener(v->d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b->{
+            try{
+                if(category==null)videos.createCategory(name.getText().toString());
+                else videos.renameCategory(category.id(),name.getText().toString());
+                d.dismiss();render();
+            }catch(Exception e){name.setError("Name doppelt, ungültig oder Speicherung nicht möglich");}
+        }));d.show();
+    }
+    private void manageVideoCategory(VideoCatalog.Category category){
+        new AlertDialog.Builder(this).setTitle(category.name())
+            .setItems(new String[]{"Umbenennen","Kategorie entfernen"},(d,i)->{
+                if(i==0)editVideoCategory(category);
+                else new AlertDialog.Builder(this).setTitle("Kategorie entfernen?")
+                    .setMessage("Alle enthaltenen Videos landen wieder unter Ohne Kategorie. Keine Videodatei wird gelöscht.")
+                    .setNegativeButton("Abbrechen",null).setPositiveButton("Kategorie entfernen",(confirm,w)->{
+                        try{videos.removeCategory(category.id());videoCategory=VideoCatalog.ROOT;render();}
+                        catch(Exception e){toast("Kategorie konnte nicht entfernt werden.");}
+                    }).show();
+            }).setNegativeButton("Schließen",null).show();
+    }
+    private void moveVideo(VideoCatalog.Entry item){
+        try{
+            VideoCatalog data=videos.catalog();
+            VideoCatalog.Entry latest=data.entry(item.id());
+            if(latest==null){toast("Video nicht mehr vorhanden.");render();return;}
+            List<String> ids=new ArrayList<>(),labels=new ArrayList<>();
+            ids.add(VideoCatalog.ROOT);labels.add("Ohne Kategorie");
+            for(VideoCatalog.Category folder:data.categories()){ids.add(folder.id());labels.add(folder.name());}
+            final int[] selected={Math.max(0,ids.indexOf(latest.categoryId()))};
+            new AlertDialog.Builder(this).setTitle("Video verschieben")
+                .setSingleChoiceItems(labels.toArray(new String[0]),selected[0],(d,i)->selected[0]=i)
+                .setNegativeButton("Abbrechen",null).setPositiveButton("Verschieben",(d,i)->{
+                    try{videos.move(latest,ids.get(selected[0]));toast("Zuordnung gespeichert.");render();}
+                    catch(Exception e){toast("Verschieben nicht möglich. Video bleibt unverändert.");}
+                }).show();
+        }catch(Exception e){toast("Kategorien konnten nicht gelesen werden.");}
+    }
+    private void renameVideo(VideoCatalog.Entry item){
         EditText name=input(item.name(),false,120);LinearLayout form=dialogForm();labelled(form,"Neuer Name",name);
         AlertDialog d=new AlertDialog.Builder(this).setTitle("Video umbenennen").setView(form).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();
         d.setOnShowListener(v->d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b->{
@@ -956,7 +1044,7 @@ public final class MainActivity extends Activity {
             catch(Exception e){name.setError("Name oder Speicherung ungültig");}
         }));d.show();
     }
-    private void confirmVideoDelete(VideoStore.Entry item){
+    private void confirmVideoDelete(VideoCatalog.Entry item){
         new AlertDialog.Builder(this).setTitle("App-Kopie entfernen?").setMessage(item.name()+" wird nur aus Rocky Survival entfernt. Das Original in der Galerie bleibt erhalten.")
             .setNegativeButton("Abbrechen",null).setPositiveButton("Entfernen",(d,which)->{
                 try{videos.delete(item);render();}catch(Exception e){toast("Kopie konnte nicht entfernt werden.");}

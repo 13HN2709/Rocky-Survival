@@ -55,3 +55,9 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [x] Kategorieübersicht, lokale Stichwortsuche, dauerhafte lokale Merkliste, direkter Notruf-Info-Einstieg (kein Anruf), Detailseiten mit Rücknavigation und Rotation. Quellen nur auf expliziten Klick im Browser. Keine neue Berechtigung oder Netzwerk-/Hintergrundfunktion.
 - [ ] #9 CI und Gerätetest. Sprach-/Lesbarkeit, Kategorien, Suche, Merkliste über Neustart, Detail-Rücknavigation, Flugmodus, vorsichtige realistische Küchenpraxis.
 - [ ] Weitere Ausbauschritte: illustrierte Tarp-Aufbauformen und nicht lebenssichernde Alltagsknoten (fachlich prüfen); Ausrüstung Gewicht/Notiz/Kapazität; Kompass mit Sensorfehler/Kalibrierung, Offline-Karte und Positionsnotiz; Erste-Hilfe-Kurzinfos aus DRK/DGUV; weitere lokale Rezepte/Videoorganisation. Eigenständige Arbeitspakete, keine automatische Verzehrfreigabe bzw. Dosierungs-/Versorgungsgarantie.
+
+
+## Paket #10 – Eigene Videos organisieren
+- [x] Frei benennbare lokale Kategorien (z. B. Tarp-Setups, Verpflegung, Medizin), Ordnerübersicht mit Anzahl, Rücknavigation; Import direkt in geöffnete Kategorie, vorhandene Videokopien unter „Ohne Kategorie“ und per Auswahl verschiebbar. Umbenennen/Entfernen einer Kategorie löscht keine Videodateien; enthaltene Kopien zurück zu „Ohne Kategorie“. Player-Vor/Zurück nur innerhalb derselben Kategorie.
+- [x] Bisheriger Index bleibt kompatibel: UUID, Name, Dateigröße, private Mediendatei und Wiedergabeposition unverändert. Kategorie-Metadaten gemeinsam mit Index gespeichert; keine physischen Ordner, kein Netz, keine neuen Berechtigungen.
+- [ ] CI (70 Tests erwartet) und Geräteprüfung mit bestehenden importierten Videos. Keine Main- oder Store-Veröffentlichung.
