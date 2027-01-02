@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import org.mapsforge.core.model.LatLong;
+import org.mapsforge.core.util.Parameters;
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory;
 import org.mapsforge.map.android.view.MapView;
 import org.mapsforge.map.layer.cache.InMemoryTileCache;
@@ -84,12 +85,28 @@ public final class OfflineMapViewerActivity extends Activity {
         lease=opened;InMemoryTileCache cache=null;TileRendererLayer layer=null;boolean added=false;
         try{
             if(!graphicReady){AndroidGraphicFactory.createInstance(getApplication());graphicReady=true;}
+            // Mapsforge defaults to a square frame buffer, much larger than a tall phone viewport.
+            // Survival uses Mapsforge only here. Keep the viewport rectangular before creating it.
+            Parameters.SQUARE_FRAME_BUFFER=false;
             mapView=new MapView(this);
             mapView.setBuiltInZoomControls(true);mapView.getMapScaleBar().setVisible(true);
             mapView.setZoomLevelMin((byte)6);mapView.setZoomLevelMax((byte)20);
             int tileSize=mapView.getModel().displayModel.getTileSize();
-            long pixels=Math.max(1L,(long)tileSize*tileSize);int capacity=(int)Math.max(6,Math.min(32,24L*1024*1024/(pixels*4)));
-            cache=new InMemoryTileCache(capacity);
+            // Full maximum window bounds conservatively cover the map area and ordinary resize.
+            android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
+            int width=metrics.widthPixels,height=metrics.heightPixels;
+            if(Build.VERSION.SDK_INT>=30){
+                android.graphics.Rect bounds=getWindowManager().getMaximumWindowMetrics().getBounds();
+                width=Math.max(width,bounds.width());height=Math.max(height,bounds.height());
+            }
+            MapTileBudget.Plan plan=MapTileBudget.plan(width,height,tileSize,Runtime.getRuntime().maxMemory());
+            if(plan==null){
+                closeMap();
+                status.setText("Für die vollständige Kartenanzeige reicht der verfügbare Kartenpuffer nicht aus. Bitte die Anzeigeauflösung verkleinern.");
+                return;
+            }
+            mapView.getModel().frameBufferModel.setOverdrawFactor(plan.overdraw());
+            cache=new InMemoryTileCache(plan.capacity());
             layer=new TileRendererLayer(cache,opened.map,mapView.getModel().mapViewPosition,AndroidGraphicFactory.INSTANCE);
             // Only the trusted built-in render theme, no custom XML/SVG and no online layers.
             layer.setXmlRenderTheme(MapsforgeThemes.DEFAULT);
