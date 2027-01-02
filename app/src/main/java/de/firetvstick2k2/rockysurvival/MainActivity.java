@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
     private static final int BG=0xff101d17, PANEL=0xff23362a, OLIVE=0xff4a603d, SAND=0xffeadcc0,
             MUTED=0xffbdc8b3, ORANGE=0xffffb46b, RED=0xffffb4a8, WARNING=0xff3d2422;
     private static final int PICK_PHOTO=4101, CAMERA=4102, PICK_VIDEO=4103;
-    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide", GUIDE_DETAIL="guide_detail", RECIPES="recipes", RECIPE_DETAIL="recipe_detail", RECIPE_EDIT="recipe_edit";
+    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide", GUIDE_DETAIL="guide_detail", RECIPES="recipes", RECIPE_DETAIL="recipe_detail", RECIPE_EDIT="recipe_edit", COMPASS="compass";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final ExecutorService atlasWorker=Executors.newSingleThreadExecutor();
     private final ExecutorService articleWorker=Executors.newSingleThreadExecutor();
@@ -211,6 +211,10 @@ public final class MainActivity extends Activity {
         TextView t=text(value,15,RED,true);t.setPadding(dp(13),dp(12),dp(13),dp(12));t.setBackground(shape(WARNING,RED,12));l.addView(t);space(l,12);
     }
     private void open(String dest){
+        if(COMPASS.equals(dest)){
+            if(RECIPE_EDIT.equals(page))open(HOME);
+            startActivity(new Intent(this,CompassActivity.class));return;
+        }
         if(ATLAS.equals(page)&&!ATLAS.equals(dest))cancelAtlasSearch();
         if(PROFILE.equals(page)&&!PROFILE.equals(dest))cancelArticle();
         if(VIDEOS.equals(dest)&&!VIDEOS.equals(page))videoCategory=VideoCatalog.ROOT;
@@ -261,8 +265,8 @@ public final class MainActivity extends Activity {
         }
     }
     private void navigationMenu(){
-        String[] labels={"Startseite","Pflanzenkamera","Pflanzenatlas","Packliste","Mein Equipment","Eigene Videos","Outdoor-Wissen","Kochbuch","Einstellungen","Über Rocky Survival"};
-        String[] pages={HOME,PLANT,ATLAS,PACK,EQUIPMENT,VIDEOS,GUIDE,RECIPES,SETTINGS,ABOUT};
+        String[] labels={"Startseite","Pflanzenkamera","Pflanzenatlas","Packliste","Mein Equipment","Eigene Videos","Outdoor-Wissen","Kochbuch","Kompass","Einstellungen","Über Rocky Survival"};
+        String[] pages={HOME,PLANT,ATLAS,PACK,EQUIPMENT,VIDEOS,GUIDE,RECIPES,COMPASS,SETTINGS,ABOUT};
         new AlertDialog.Builder(this).setTitle("Rocky Survival · Menü")
             .setItems(labels,(d,i)->{Runnable go=()->{if(RECIPES.equals(pages[i]))recipeFilter=null;open(pages[i]);};if(RECIPE_EDIT.equals(page))leaveRecipeEditor(go);else go.run();}).setNegativeButton("Schließen",null).show();
     }
@@ -297,16 +301,11 @@ public final class MainActivity extends Activity {
         });
     }
     private void home(){
-        LinearLayout hero=card(body);
+        LinearLayout hero=body;
         addAssetPhoto(hero,"welcome.jpg","Waldcamp mit Zelt und Lagerfeuer, KI-generiertes Willkommensmotiv");
         hero.addView(text("Willkommen draußen.",28,SAND,true));space(hero,8);
         paragraph(hero,"Natur entdecken. Camping planen. Für den Ernstfall vorsorgen.",19,SAND);
         space(hero,8);paragraph(hero,"DEIN OFFLINE-OUTDOOR-BEGLEITER",14,ORANGE);space(hero,12);
-        wideButton(hero,"Menü öffnen",()->navigationMenu(),true);
-        wideButton(body,"Pflanzenkamera",()->open(PLANT),false);
-        wideButton(body,"Pflanzenatlas",()->open(ATLAS),false);
-        wideButton(body,"Outdoor-Wissen & Rezepte",()->open(GUIDE),false);
-        wideButton(body,"Kochbuch",()->{recipeFilter=null;open(RECIPES);},false);
     }
     private void settingsHome(){
         body.addView(text("Einstellungen",26,SAND,true));space(body,12);
