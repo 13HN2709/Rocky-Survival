@@ -16,3 +16,7 @@ Full license text included as ANDROIDSVG-APACHE-2.0.txt.
 Map data is not bundled. Locally chosen official Mapsforge maps contain OpenStreetMap data © OpenStreetMap contributors,
 Open Database License (ODbL): https://www.openstreetmap.org/copyright
 Mapsforge download source: https://download.mapsforge.org/
+
+Optional BRouter Android service interface (MIT, copyright 2019 BRouter contributors), v1.7.10 commit 4d2639af77ea5ed9c30d3e400764eb6f9e8522da.
+https://github.com/abrensch/brouter/tree/4d2639af77ea5ed9c30d3e400764eb6f9e8522da
+Only the minimal compatible AIDL interface is bundled. BRouter app and its routing segments are not bundled; user obtains them separately.

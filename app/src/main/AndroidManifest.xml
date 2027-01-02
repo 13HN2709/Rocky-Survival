@@ -14,7 +14,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <!-- Media3 default permissions are not needed for local, visible playback. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
-    <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent></queries>
+    <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <!-- Optional explicit local route service; not a new permission. -->
+        <package android:name="btools.routingapp" />
+    </queries>
     <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Rocky Survival"
         android:icon="@drawable/ic_survival" android:theme="@style/AppTheme"
         android:supportsRtl="true">

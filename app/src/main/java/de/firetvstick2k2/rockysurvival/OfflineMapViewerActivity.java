@@ -39,6 +39,9 @@ public final class OfflineMapViewerActivity extends Activity {
     private MapRegions.Region region;
     private static final int GPS_PERMISSION=417;
     private MapGpsOverlay gps;
+    private FootRoutePlanner footRoute;
+    private TextView routeStatus;
+    private Button routeButton;
     private TextView gpsStatus;
     private Button gpsToggle,gpsCenter;
     private boolean resumed,permissionPending,startAfterPermission;
@@ -57,7 +60,8 @@ public final class OfflineMapViewerActivity extends Activity {
         LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.VERTICAL);header.setPadding(dp(12),dp(8),dp(12),dp(6));
         TextView title=label(region.title()+" · OFFLINE",22,SAND,true);header.addView(title);
         status=label("Lokale Karte wird geöffnet …",14,ORANGE,false);header.addView(status);
-        gpsStatus=label("GPS aus · Standort bleibt lokal",13,MUTED,false);header.addView(gpsStatus);root.addView(header);
+        gpsStatus=label("GPS aus · Standort bleibt lokal",13,MUTED,false);header.addView(gpsStatus);
+        routeStatus=label("",13,ORANGE,false);routeStatus.setVisibility(View.GONE);header.addView(routeStatus);root.addView(header);
         mapContainer=new LinearLayout(this);mapContainer.setOrientation(LinearLayout.VERTICAL);root.addView(mapContainer,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout footer=new LinearLayout(this);footer.setOrientation(LinearLayout.VERTICAL);footer.setPadding(dp(10),dp(4),dp(10),dp(8));
         footer.addView(label("© OpenStreetMap-Mitwirkende · ODbL · Mapsforge",14,SAND,true));
@@ -69,7 +73,9 @@ public final class OfflineMapViewerActivity extends Activity {
         gpsToggle=button("GPS einschalten",this::toggleGps);gpsToggle.setEnabled(false);
         gpsCenter=button("Mein Standort",()->{if(gps!=null)gps.center();});gpsCenter.setEnabled(false);
         gpsControls.addView(gpsToggle,new LinearLayout.LayoutParams(0,dp(48),1));
-        gpsControls.addView(gpsCenter,new LinearLayout.LayoutParams(0,dp(48),1));footer.addView(gpsControls);root.addView(footer);
+        gpsControls.addView(gpsCenter,new LinearLayout.LayoutParams(0,dp(48),1));footer.addView(gpsControls);
+        routeButton=button("Fußroute (Test)",()->{if(footRoute!=null)footRoute.open();});routeButton.setEnabled(false);
+        footer.addView(routeButton,new LinearLayout.LayoutParams(-1,dp(48)));root.addView(footer);
         setContentView(root);root.requestApplyInsets();
         Uri uri=OfflineMapFiles.associated(this,region);
         if(uri==null){status.setText("Keine lokale Karte zugeordnet. Bitte zurückgehen und Datei wählen.");return;}
@@ -127,9 +133,11 @@ public final class OfflineMapViewerActivity extends Activity {
             centerRegion();
             mapContainer.addView(mapView,new LinearLayout.LayoutParams(-1,-1));
             String date=opened.info.mapDate>0?new SimpleDateFormat("dd.MM.yyyy",Locale.GERMANY).format(new Date(opened.info.mapDate)):"unbekannt";
-            status.setText("Lokale Karte · Datenstand "+date+" · Wegführung noch nicht aktiv");
+            status.setText("Lokale Karte · Datenstand "+date+" · Fußroute optional");
             gps=new MapGpsOverlay(this,mapView,opened.info.boundingBox,gpsStatus,gpsToggle,gpsCenter);
             gpsToggle.setEnabled(true);
+            footRoute=new FootRoutePlanner(this,mapView,opened.info.boundingBox,routeStatus,routeButton);
+            if(resumed)footRoute.resume();
         }catch(RuntimeException e){
             if(!added){
                 if(layer!=null)try{layer.onDestroy();}catch(RuntimeException ignored){}
@@ -169,14 +177,18 @@ public final class OfflineMapViewerActivity extends Activity {
     }
     @Override protected void onResume(){
         super.onResume();resumed=true;
+        if(footRoute!=null)footRoute.resume();
         if(startAfterPermission){startAfterPermission=false;if(gps!=null&&precisePermission())gps.start();}
     }
     @Override protected void onPause(){
         resumed=false;startAfterPermission=false;
+        if(footRoute!=null)footRoute.pause();
         if(gps!=null&&gps.active())gps.stop("GPS aus · beim Verlassen gestoppt");
         super.onPause();
     }
     private void closeMap(){
+        if(footRoute!=null){footRoute.close();footRoute=null;}
+        if(routeButton!=null)routeButton.setEnabled(false);
         if(gps!=null){gps.stop("GPS aus · Standort bleibt lokal");gps=null;}
         if(gpsToggle!=null)gpsToggle.setEnabled(false);
         if(gpsCenter!=null)gpsCenter.setEnabled(false);

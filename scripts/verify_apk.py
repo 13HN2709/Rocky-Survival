@@ -69,7 +69,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     assert len(illustrated) == 6 and all("assets/atlas/" + p["image"] in apk.namelist() for p in illustrated)
     print("German reference names:", len(rows), "model labels:", 2878, "profiles:", len(profiles), "illustrated profiles:", len(illustrated))
     assert apk.read("assets/player/LICENSE") == Path("app/src/main/assets/player/LICENSE").read_bytes()
-    for name in ("MAPSFORGE-GPL-3.0.txt", "MAPSFORGE-LGPL-3.0.txt", "ANDROIDSVG-APACHE-2.0.txt", "SOURCES.txt"):
+    for name in ("MAPSFORGE-GPL-3.0.txt", "MAPSFORGE-LGPL-3.0.txt", "ANDROIDSVG-APACHE-2.0.txt", "BROUTER-MIT.txt", "SOURCES.txt"):
         local_license = Path("app/src/main/assets/map_licenses") / name
         assert apk.read("assets/map_licenses/" + name) == local_license.read_bytes(), name
         print("Offline map license verified:", name)
