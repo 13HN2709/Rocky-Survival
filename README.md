@@ -26,7 +26,8 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 - [x] #7 Player- und Lexikon-Paket: 47 Tests, Signatur geprüft und [Testpaket geliefert](https://github.com/13HN2709/Rocky-Survival/actions/runs/52889173081/artifacts/18298208368). Videofunktion ausdrücklich am Handy bestätigt; Online-Rotklee und Offline-Fingerhut-Ergebnis nach Bildschirmfoto bestätigt.
 - [x] #8 Alltags-Suche, lokale Gruppen-Steckbriefe, Kartoffel, Hintergrundarbeit und Abbruch: 54 Unit-Tests und signierte APK tatsächlich grün, Geräteprüfung offen. Zehn quellenbelegte Startprofile, Nutzer kann deutsche Online-Auszüge lokal speichern; keine KI-Essbarkeitsentscheidung.
 - [x] #9 Offline-Ratgeber und fünf Original-Rezeptbeispiele: 62 Unit-Tests, signiertes Testpaket, Modell- und Atlas-Gates erfolgreich.
-- [x] #10 Videokategorien vorbereitet: vorhandene Videos erscheinen unter „Ohne Kategorie“, eigene Kategorien und Zuordnung per „Verschieben“, Kategorie entfernen ohne Dateilöschung. CI/Gerätetest offen.
+- [x] #10 Videokategorien vorbereitet: vorhandene Videos erscheinen unter „Ohne Kategorie“, eigene Kategorien und Zuordnung per „Verschieben“, Kategorie entfernen ohne Dateilöschung. #10 CI grün (70 Tests), Geräteprüfung offen.
+- [x] #11 vorbereitet: Offline-Kochbuch mit 20 Original-Rezeptbeispielen (15 neu), eigenen Rezepten (Titel, Zutaten, Zubereitung), frei benennbaren Kategorien, Verschieben von eingebauten/eigenen Rezepten und Löschen eigener Rezepte mit Bestätigung. CI und Geräteprüfung offen.
 - [ ] Flugmodus, Kamera, Datenmigration, Schlüsselersatz/-löschung, Direktversand an/aus, Menü/Atlas, Packlisten und private Videokopien am Handy prüfen.
 - [ ] Weitere fachlich belegte Steckbriefe und unabhängige Deutschland-Modellqualifizierung. Kein Store-Release/Main-Push.
 

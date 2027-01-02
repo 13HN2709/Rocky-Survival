@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
     private static final int BG=0xff101d17, PANEL=0xff23362a, OLIVE=0xff4a603d, SAND=0xffeadcc0,
             MUTED=0xffbdc8b3, ORANGE=0xffffb46b, RED=0xffffb4a8, WARNING=0xff3d2422;
     private static final int PICK_PHOTO=4101, CAMERA=4102, PICK_VIDEO=4103;
-    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide", GUIDE_DETAIL="guide_detail";
+    private static final String HOME="home", PLANT="plant", PACK="pack", EQUIPMENT="equipment", ABOUT="about", VIDEOS="videos", SETTINGS="settings", RECOGNITION="recognition", ATLAS="atlas", PROFILE="profile", GUIDE="guide", GUIDE_DETAIL="guide_detail", RECIPES="recipes", RECIPE_DETAIL="recipe_detail", RECIPE_EDIT="recipe_edit";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final ExecutorService atlasWorker=Executors.newSingleThreadExecutor();
     private final ExecutorService articleWorker=Executors.newSingleThreadExecutor();
@@ -73,7 +73,13 @@ public final class MainActivity extends Activity {
     private File pendingConsentFile;
     private OutdoorGuide.Category guideCategory;
     private String guideQuery="",guideArticleId="";
-    private boolean guideFavoritesOnly;
+    private boolean guideFavoritesOnly, guideFromRecipes;
+    private RecipeStore recipes;
+    private String recipeFilter,recipeId="",recipeEditId;
+    private EditText recipeTitle,recipeIngredients,recipePreparation;
+    private Spinner recipeCategorySelector;
+    private List<String> recipeEditorCategories;
+    private String draftTitle="",draftIngredients="",draftPreparation="",draftCategory=RecipeBook.UNCATEGORIZED;
     private boolean importingVideo=false;
     private String videoCategory=VideoCatalog.ROOT,videoImportCategory=VideoCatalog.ROOT;
     private PackingStore.Plan plan;
@@ -88,7 +94,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        packing=new PackingStore(this);videos=new VideoStore(this);recognition=new PlantRecognitionSettings(this);articleStore=new PlantArticleStore(this);atlasExpert=getSharedPreferences("atlas-ui-v1",MODE_PRIVATE).getBoolean("expert",false);
+        packing=new PackingStore(this);videos=new VideoStore(this);recipes=new RecipeStore(this);recognition=new PlantRecognitionSettings(this);articleStore=new PlantArticleStore(this);atlasExpert=getSharedPreferences("atlas-ui-v1",MODE_PRIVATE).getBoolean("expert",false);
         plan=packing.load(packing.selected());
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
@@ -101,6 +107,14 @@ public final class MainActivity extends Activity {
             guideQuery=state.getString("guideQuery","");
             guideArticleId=state.getString("guideArticleId","");
             guideFavoritesOnly=state.getBoolean("guideFavoritesOnly",false);
+            guideFromRecipes=state.getBoolean("guideFromRecipes",false);
+            recipeFilter=state.getString("recipeFilter");
+            if(recipeFilter!=null&&!recipes.book().hasFilter(recipeFilter))recipeFilter=null;
+            recipeId=state.getString("recipeId","");recipeEditId=state.getString("recipeEditId");
+            draftTitle=state.getString("recipeDraftTitle","");draftIngredients=state.getString("recipeDraftIngredients","");
+            draftPreparation=state.getString("recipeDraftPreparation","");draftCategory=state.getString("recipeDraftCategory",RecipeBook.UNCATEGORIZED);
+            if(RECIPE_DETAIL.equals(page)&&recipes.book().recipe(recipeId)==null)page=RECIPES;
+            if(RECIPE_EDIT.equals(page)&&(!recipes.writable()||(recipeEditId!=null&&recipes.book().recipe(recipeEditId)==null)))page=RECIPES;
             if(GUIDE_DETAIL.equals(page)&&OutdoorGuide.find(guideArticleId)==null)page=GUIDE;
             String savedPhotoMode=state.getString("photoMode");
             if(savedPhotoMode!=null){photoModeAtSelection=PlantRecognitionMode.fromSaved(savedPhotoMode);photoDirectAtSelection=state.getBoolean("photoDirect",false);}
@@ -130,7 +144,9 @@ public final class MainActivity extends Activity {
         out.putString("videoCategory",videoCategory);out.putString("videoImportCategory",videoImportCategory);
         if(guideCategory!=null)out.putString("guideCategory",guideCategory.name());
         out.putString("guideQuery",guideQuery);out.putString("guideArticleId",guideArticleId);
-        out.putBoolean("guideFavoritesOnly",guideFavoritesOnly);
+        out.putBoolean("guideFavoritesOnly",guideFavoritesOnly);out.putBoolean("guideFromRecipes",guideFromRecipes);
+        out.putString("recipeFilter",recipeFilter);out.putString("recipeId",recipeId);out.putString("recipeEditId",recipeEditId);
+        if(RECIPE_EDIT.equals(page)){captureRecipeDraft();out.putString("recipeDraftTitle",draftTitle);out.putString("recipeDraftIngredients",draftIngredients);out.putString("recipeDraftPreparation",draftPreparation);out.putString("recipeDraftCategory",draftCategory);}
         if(cameraFile!=null)out.putString("cameraFile",cameraFile.getAbsolutePath());
         if(photoModeAtSelection!=null){out.putString("photoMode",photoModeAtSelection.name());out.putBoolean("photoDirect",photoDirectAtSelection);}
     }
@@ -148,7 +164,10 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){
         if(VIDEOS.equals(page)&&!VideoCatalog.ROOT.equals(videoCategory)){videoCategory=VideoCatalog.ROOT;render();return;}
-        if(GUIDE_DETAIL.equals(page)){open(GUIDE);return;}
+        if(GUIDE_DETAIL.equals(page)){open(guideFromRecipes?RECIPES:GUIDE);return;}
+        if(RECIPE_EDIT.equals(page)){leaveRecipeEditor(()->open(recipeEditId==null?RECIPES:RECIPE_DETAIL));return;}
+        if(RECIPE_DETAIL.equals(page)){open(RECIPES);return;}
+        if(RECIPES.equals(page)){if(recipeFilter!=null){recipeFilter=null;render();}else open(GUIDE);return;}
         if(PROFILE.equals(page)){open(profileBack);return;}
         if(RECOGNITION.equals(page)){open(SETTINGS);return;}
         if(!HOME.equals(page)){open(HOME);}else super.onBackPressed();
@@ -231,6 +250,9 @@ public final class MainActivity extends Activity {
             case PROFILE -> profilePage();
             case GUIDE -> guidePage();
             case GUIDE_DETAIL -> guideDetail();
+            case RECIPES -> recipePage();
+            case RECIPE_DETAIL -> recipeDetail();
+            case RECIPE_EDIT -> recipeEditor();
             case PACK -> pack();
             case EQUIPMENT -> equipment();
             case ABOUT -> about();
@@ -239,10 +261,10 @@ public final class MainActivity extends Activity {
         }
     }
     private void navigationMenu(){
-        String[] labels={"Startseite","Pflanzenkamera","Pflanzenatlas","Packliste","Mein Equipment","Eigene Videos","Outdoor-Wissen","Einstellungen","Über Rocky Survival"};
-        String[] pages={HOME,PLANT,ATLAS,PACK,EQUIPMENT,VIDEOS,GUIDE,SETTINGS,ABOUT};
+        String[] labels={"Startseite","Pflanzenkamera","Pflanzenatlas","Packliste","Mein Equipment","Eigene Videos","Outdoor-Wissen","Kochbuch","Einstellungen","Über Rocky Survival"};
+        String[] pages={HOME,PLANT,ATLAS,PACK,EQUIPMENT,VIDEOS,GUIDE,RECIPES,SETTINGS,ABOUT};
         new AlertDialog.Builder(this).setTitle("Rocky Survival · Menü")
-            .setItems(labels,(d,i)->open(pages[i])).setNegativeButton("Schließen",null).show();
+            .setItems(labels,(d,i)->{Runnable go=()->{if(RECIPES.equals(pages[i]))recipeFilter=null;open(pages[i]);};if(RECIPE_EDIT.equals(page))leaveRecipeEditor(go);else go.run();}).setNegativeButton("Schließen",null).show();
     }
     private void addAssetPhoto(LinearLayout parent,String asset,String description){
         android.widget.ImageView image=new android.widget.ImageView(this);
@@ -284,6 +306,7 @@ public final class MainActivity extends Activity {
         wideButton(body,"Pflanzenkamera",()->open(PLANT),false);
         wideButton(body,"Pflanzenatlas",()->open(ATLAS),false);
         wideButton(body,"Outdoor-Wissen & Rezepte",()->open(GUIDE),false);
+        wideButton(body,"Kochbuch",()->{recipeFilter=null;open(RECIPES);},false);
     }
     private void settingsHome(){
         body.addView(text("Einstellungen",26,SAND,true));space(body,12);
@@ -304,12 +327,13 @@ public final class MainActivity extends Activity {
     }
     private void openGuideEntry(String id){
         if(OutdoorGuide.find(id)==null)return;
-        guideArticleId=id;open(GUIDE_DETAIL);
+        guideArticleId=id;guideFromRecipes=false;open(GUIDE_DETAIL);
     }
     private void guidePage(){
         body.addView(text("Outdoor-Wissen",26,SAND,true));space(body,8);
         paragraph(body,OutdoorGuide.all().size()+" Praxistipps & Rezepte · vollständig offline lesbar",16,ORANGE);space(body,8);
         wideButton(body,"Notruf 112 · Info",()->openGuideEntry("notruf"),true);
+        wideButton(body,"Kochbuch · Rezepte & eigene Kategorien",()->{recipeFilter=null;open(RECIPES);},false);
         EditText query=input(guideQuery,false,120);query.setHint("z. B. Tarp, Wasser, Pfannenbrot");query.setSingleLine(true);
         query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);body.addView(query);
         Runnable submit=()->{
@@ -332,7 +356,7 @@ public final class MainActivity extends Activity {
         if(guideCategory==null&&guideQuery.isEmpty()&&!guideFavoritesOnly){
             for(OutdoorGuide.Category category:OutdoorGuide.Category.values()){
                 int size=OutdoorGuide.search("",category,favorites,false).size();
-                wideButton(body,category.label+" · "+size,()->{guideCategory=category;render();},false);
+                wideButton(body,category.label+" · "+size,()->{if(category==OutdoorGuide.Category.COOK){recipeFilter=null;open(RECIPES);}else{guideCategory=category;render();}},false);
             }
             wideButton(body,"Pflanzenatlas",()->open(ATLAS),false);
             paragraph(body,"Wissensstand: "+OutdoorGuide.REVIEW_DATE+". Eigenständige Kurztexte mit Quellen; örtliche Regeln, Wetterwarnungen und Herstelleranleitungen beachten.",14,MUTED);
@@ -357,19 +381,171 @@ public final class MainActivity extends Activity {
         body.addView(text(e.title(),26,SAND,true));space(body,6);
         paragraph(body,e.category().label+" · Offline",15,ORANGE);space(body,8);
         paragraph(body,e.preview(),17,SAND);space(body,10);
-        wideButton(body,"Zurück zu Outdoor-Wissen",()->open(GUIDE),false);
+        wideButton(body,guideFromRecipes?"Zurück zum Kochbuch":"Zurück zu Outdoor-Wissen",()->open(guideFromRecipes?RECIPES:GUIDE),false);
         wideButton(body,guideFavorites().contains(e.id())?"★ Aus Merkliste entfernen":"☆ Merken",()->toggleGuideFavorite(e.id()),false);
         warning(body,e.caution());
         LinearLayout c=card(body);
         c.addView(text(e.category()==OutdoorGuide.Category.COOK?"Zutaten & Zubereitung":"Schritt für Schritt",21,SAND,true));space(c,7);
         int i=0;for(String step:e.steps()){
-            paragraph(c,(++i)+". "+step,17,SAND);space(c,8);
+            boolean ingredients=e.category()==OutdoorGuide.Category.COOK&&i==0&&step.startsWith("Zutaten");
+            if(ingredients){paragraph(c,step,17,SAND);space(c,10);c.addView(text("Zubereitung",19,SAND,true));i++;}
+            else {paragraph(c,(e.category()==OutdoorGuide.Category.COOK?i++:++i)+". "+step,17,SAND);space(c,8);}
         }
         LinearLayout tip=card(body);cardTitle(tip,"Rockys Praxistipp",e.tip());
         LinearLayout sourceCard=card(body);cardTitle(sourceCard,"Quellen & Hinweise","Wissensstand "+OutdoorGuide.REVIEW_DATE+" · Eigene Kurztexte und Rezeptbeispiele. Links öffnen nur auf deinen Wunsch den Browser (online).");
         for(OutdoorGuide.Source s:e.sources())wideButton(sourceCard,s.title()+" (online)",()->externalSource(s.url()),false);
         if(e.category()==OutdoorGuide.Category.COOK)paragraph(body,"Portionsangaben sind Rezeptbeispiele, keine Bedarfs- oder Notrationsberechnung. Örtliche Feuerverbote und sichere Kochbedingungen beachten.",15,MUTED);
-        wideButton(body,"Zurück zu Outdoor-Wissen",()->open(GUIDE),true);
+        wideButton(body,guideFromRecipes?"Zurück zum Kochbuch":"Zurück zu Outdoor-Wissen",()->open(guideFromRecipes?RECIPES:GUIDE),true);
+    }
+    private boolean saveRecipes(RecipeBook next){
+        if(!recipes.save(next)){toast("Kochbuch konnte nicht sicher gespeichert werden.");return false;}
+        return true;
+    }
+    private void recipePage(){
+        RecipeBook book=recipes.book();
+        body.addView(text("Kochbuch",26,SAND,true));space(body,8);
+        paragraph(body,book.ids(RecipeBook.ALL).size()+" Rezepte · "+book.own().size()+" eigene · offline",16,ORANGE);space(body,8);
+        if(!recipes.writable())warning(body,"Das eigene Kochbuch konnte nicht gelesen oder sicher gespeichert werden. Vorhandene Daten werden nicht überschrieben; Bearbeiten ist gesperrt.");
+        if(recipes.writable())wideButton(body,"+ Neues Rezept erstellen",()->startRecipeEdit(null),true);
+        if(recipeFilter==null){
+            if(recipes.writable())wideButton(body,"+ Kategorie anlegen",()->editRecipeCategory(null),false);
+            for(String filter:new String[]{RecipeBook.ALL,RecipeBook.OWN,RecipeBook.UNCATEGORIZED})
+                wideButton(body,book.categoryName(filter)+" · "+book.ids(filter).size(),()->{recipeFilter=filter;render();},false);
+            for(RecipeBook.Category category:book.categories()){
+                LinearLayout c=card(body);cardTitle(c,"📁 "+category.name(),book.ids(category.id()).size()+" Rezepte");
+                wideButton(c,"Öffnen",()->{recipeFilter=category.id();render();},false);
+                if(recipes.writable())wideButton(c,"Kategorie verwalten",()->manageRecipeCategory(category.id()),false);
+            }
+            paragraph(body,"Mitgelieferte Rezepte sind eigene Portionsbeispiele mit Quellen. Eigene Rezepte sind persönliche, ungeprüfte Notizen.",15,MUTED);
+            wideButton(body,"Zurück zu Outdoor-Wissen",()->open(GUIDE),false);return;
+        }
+        wideButton(body,"← Kategorien",()->{recipeFilter=null;render();},false);
+        if(!book.hasFilter(recipeFilter)){recipeFilter=null;render();return;}
+        List<String> ids=book.ids(recipeFilter);
+        body.addView(text(book.categoryName(recipeFilter)+" · "+ids.size(),21,SAND,true));space(body,8);
+        if(ids.isEmpty())paragraph(body,"Noch keine Rezepte hier. Du kannst Rezepte anlegen oder aus einer anderen Kategorie verschieben.",16,MUTED);
+        for(String id:ids){
+            RecipeBook.Recipe own=book.recipe(id);OutdoorGuide.Entry entry=OutdoorGuide.find(id);
+            if(own==null&&entry==null)continue;
+            LinearLayout c=card(body);
+            cardTitle(c,own==null?entry.title():own.title(),(own==null?"Mitgeliefert · "+entry.preview():"Eigenes Rezept")+" · "+book.categoryName(book.categoryOf(id)));
+            wideButton(c,"Rezept öffnen",()->{
+                if(own==null){guideArticleId=id;guideFromRecipes=true;open(GUIDE_DETAIL);}
+                else{recipeId=id;open(RECIPE_DETAIL);}
+            },false);
+            if(recipes.writable())wideButton(c,"Verschieben",()->moveRecipe(id),false);
+        }
+    }
+    private void editRecipeCategory(String id){
+        if(!recipes.writable())return;
+        RecipeBook.Category old=recipes.book().category(id);
+        LinearLayout form=dialogForm();EditText name=input(old==null?"":old.name(),false,RecipeBook.MAX_CATEGORY);labelled(form,"Kategoriename",name);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(old==null?"Kategorie anlegen":"Kategorie umbenennen").setView(form)
+                .setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b->{
+            try{
+                RecipeBook current=recipes.book();
+                if(saveRecipes(id==null?current.addCategory(name.getText().toString()):current.renameCategory(id,name.getText().toString()))){
+                    dialog.dismiss();render();
+                }
+            }catch(IllegalArgumentException ex){name.setError(ex.getMessage());}
+        }));dialog.show();
+    }
+    private void manageRecipeCategory(String id){
+        RecipeBook.Category category=recipes.book().category(id);if(category==null)return;
+        new AlertDialog.Builder(this).setTitle(category.name()).setItems(new String[]{"Umbenennen","Kategorie entfernen"},(d,i)->{
+            if(i==0){editRecipeCategory(id);return;}
+            new AlertDialog.Builder(this).setTitle("Kategorie entfernen?").setMessage("Alle enthaltenen Rezepte bleiben erhalten und landen unter „Ohne Kategorie“.")
+                .setNegativeButton("Abbrechen",null).setPositiveButton("Entfernen",(x,y)->{
+                    if(saveRecipes(recipes.book().removeCategory(id))){if(id.equals(recipeFilter))recipeFilter=null;render();}
+                }).show();
+        }).setNegativeButton("Schließen",null).show();
+    }
+    private List<String> recipeTargets(){
+        List<String> targets=new ArrayList<>();targets.add(RecipeBook.UNCATEGORIZED);
+        for(RecipeBook.Category c:recipes.book().categories())targets.add(c.id());
+        return targets;
+    }
+    private String[] recipeTargetNames(List<String> targets){
+        String[] names=new String[targets.size()];for(int i=0;i<names.length;i++)names[i]=recipes.book().categoryName(targets.get(i));return names;
+    }
+    private void moveRecipe(String id){
+        if(!recipes.writable())return;
+        List<String> targets=recipeTargets();
+        int selected=Math.max(0,targets.indexOf(recipes.book().categoryOf(id)));
+        new AlertDialog.Builder(this).setTitle("Rezept verschieben").setSingleChoiceItems(recipeTargetNames(targets),selected,(d,i)->{
+            if(saveRecipes(recipes.book().move(id,targets.get(i)))){d.dismiss();render();}
+        }).setNegativeButton("Abbrechen",null).show();
+    }
+    private void recipeDetail(){
+        RecipeBook.Recipe r=recipes.book().recipe(recipeId);if(r==null){open(RECIPES);return;}
+        body.addView(text(r.title(),26,SAND,true));space(body,7);
+        paragraph(body,"Eigenes Rezept · "+recipes.book().categoryName(recipes.book().categoryOf(r.id())),15,ORANGE);space(body,10);
+        warning(body,"Persönliches, ungeprüftes Rezept. Nur sichere Lebensmittel und Trinkwasser verwenden; Kocher nur im Freien nach Herstellerangabe. Keine Verzehrentscheidung anhand einer Pflanzenfoto-App.");
+        LinearLayout ingredients=card(body);cardTitle(ingredients,"Zutaten",r.ingredients());
+        LinearLayout preparation=card(body);cardTitle(preparation,"Zubereitung",r.preparation());
+        if(recipes.writable()){
+            wideButton(body,"Bearbeiten",()->startRecipeEdit(r.id()),true);
+            wideButton(body,"Verschieben",()->moveRecipe(r.id()),false);
+            wideButton(body,"Rezept löschen",()->new AlertDialog.Builder(this).setTitle("Eigenes Rezept löschen?").setMessage(r.title()+" wird aus dem lokalen Kochbuch entfernt.")
+                .setNegativeButton("Abbrechen",null).setPositiveButton("Löschen",(d,i)->{if(saveRecipes(recipes.book().deleteOwn(r.id())))open(RECIPES);}).show(),false);
+        }
+        wideButton(body,"Zurück zum Kochbuch",()->open(RECIPES),false);
+    }
+    private void startRecipeEdit(String id){
+        if(!recipes.writable())return;
+        RecipeBook.Recipe old=recipes.book().recipe(id);
+        if(id!=null&&old==null)return;
+        if(id==null&&recipes.book().own().size()>=RecipeBook.MAX_RECIPES){toast("Maximale Anzahl eigener Rezepte erreicht.");return;}
+        recipeEditId=id;
+        draftTitle=old==null?"":old.title();draftIngredients=old==null?"":old.ingredients();draftPreparation=old==null?"":old.preparation();
+        draftCategory=old!=null?recipes.book().categoryOf(id):recipes.book().category(recipeFilter)!=null?recipeFilter:RecipeBook.UNCATEGORIZED;
+        open(RECIPE_EDIT);
+    }
+    private EditText recipeMultiline(String value,String hint){
+        EditText field=input(value,false,RecipeBook.MAX_TEXT);
+        field.setSingleLine(false);
+        field.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        field.setGravity(Gravity.TOP|Gravity.START);field.setMinLines(4);field.setHint(hint);return field;
+    }
+    private void captureRecipeDraft(){
+        if(recipeTitle==null||recipeIngredients==null||recipePreparation==null||recipeCategorySelector==null)return;
+        draftTitle=recipeTitle.getText().toString();draftIngredients=recipeIngredients.getText().toString();draftPreparation=recipePreparation.getText().toString();
+        int index=recipeCategorySelector.getSelectedItemPosition();
+        if(index>=0&&index<recipeEditorCategories.size())draftCategory=recipeEditorCategories.get(index);
+    }
+    private void leaveRecipeEditor(Runnable leave){
+        new AlertDialog.Builder(this).setTitle("Rezeptbearbeitung verlassen?").setMessage("Nicht gespeicherte Änderungen gehen verloren.")
+            .setNegativeButton("Weiter bearbeiten",null).setPositiveButton("Verlassen",(d,i)->{clearRecipeDraft();leave.run();}).show();
+    }
+    private void clearRecipeDraft(){
+        recipeTitle=null;recipeIngredients=null;recipePreparation=null;recipeCategorySelector=null;recipeEditorCategories=null;
+        draftTitle="";draftIngredients="";draftPreparation="";draftCategory=RecipeBook.UNCATEGORIZED;
+    }
+    private void recipeEditor(){
+        if(!recipes.writable()){open(RECIPES);return;}
+        body.addView(text(recipeEditId==null?"Neues Rezept":"Rezept bearbeiten",26,SAND,true));space(body,10);
+        recipeTitle=input(draftTitle,false,RecipeBook.MAX_TITLE);recipeTitle.setHint("z. B. Pfannenbrot");
+        recipeIngredients=recipeMultiline(draftIngredients,"Mengen und Zutaten, je eine pro Zeile");
+        recipePreparation=recipeMultiline(draftPreparation,"Schritt für Schritt");
+        recipeEditorCategories=recipeTargets();
+        recipeCategorySelector=selector(recipeTargetNames(recipeEditorCategories),Math.max(0,recipeEditorCategories.indexOf(draftCategory)));
+        labelled(body,"Rezeptname",recipeTitle);labelled(body,"Zutaten",recipeIngredients);labelled(body,"Zubereitung",recipePreparation);labelled(body,"Kategorie",recipeCategorySelector);
+        wideButton(body,"Speichern",()->{
+            captureRecipeDraft();
+            if(draftTitle.trim().isEmpty()){recipeTitle.setError("Rezeptname eingeben");return;}
+            if(draftIngredients.trim().isEmpty()){recipeIngredients.setError("Zutaten eingeben");return;}
+            if(draftPreparation.trim().isEmpty()){recipePreparation.setError("Zubereitung eingeben");return;}
+            try{
+                if(saveRecipes(recipes.book().saveRecipe(recipeEditId,draftTitle,draftIngredients,draftPreparation,draftCategory))){
+                    android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+                    if(keyboard!=null)keyboard.hideSoftInputFromWindow(recipeTitle.getWindowToken(),0);
+                    clearRecipeDraft();toast("Rezept gespeichert");
+                    open(recipeEditId==null?RECIPES:RECIPE_DETAIL);
+                }
+            }catch(IllegalArgumentException ex){toast(ex.getMessage());}
+        },true);
+        wideButton(body,"Abbrechen",()->leaveRecipeEditor(()->open(recipeEditId==null?RECIPES:RECIPE_DETAIL)),false);
     }
     private static String habitatLabel(String habitat){
         return switch(habitat){case "WALD"->"Wald";case "WIESE"->"Wiese und Weg";case "GEHOELZ"->"Sträucher und Gehölze";case "GIFTIG"->"Giftpflanzen";case "KULTUR"->"Kulturpflanzen";default->"Alle";};

@@ -11,7 +11,7 @@ import java.util.Set;
 /** Small, curated offline reference. No file reads, permissions or network calls. */
 public final class OutdoorGuide {
     private OutdoorGuide() {}
-    public static final String REVIEW_DATE="31.12.2026";
+    public static final String REVIEW_DATE="02.01.2027";
     // Avoid newer Android platform collection factories: minimum API 28.
     @SafeVarargs private static <T> List<T> immutable(T... values){
         return Collections.unmodifiableList(new ArrayList<>(Arrays.asList(values)));
@@ -197,7 +197,67 @@ public final class OutdoorGuide {
                 "Intakte Dosen mit sauberem Öffner öffnen, nach Verpackungshinweis abgießen und in sauberem Gefäß vermischen.",
                 "Optional würzen und direkt essen."),
             "Sinnvoll als Ausweichmahlzeit, wenn Feuer verboten ist oder Brennstoff fehlt.",
-            "Nur verzehrfertige Produkte aus unbeschädigten Packungen; keine Trockenbohnen. Keine Reste ohne sichere Kühlung.",COOK,LEGUMES,HYGIENE,STOCK)
+            "Nur verzehrfertige Produkte aus unbeschädigten Packungen; keine Trockenbohnen. Keine Reste ohne sichere Kühlung.",COOK,LEGUMES,HYGIENE,STOCK),
+        entry("crispbread-peanut",Category.COOK,"Knäckebrot mit Nussmus","Kalt und ohne Kochgeschirr.","Knäckebrot Erdnussmus Nussmus kalt Frühstück Rezept",
+            immutable("Zutaten für 1 Portion: 4 Scheiben Knäckebrot, 30 g Erdnussmus, optional 20 g Rosinen.","Knäckebrot auf einem sauberen Teller bereitlegen.","Mit einem sauberen Messer bestreichen und nach Wunsch Rosinen darauf verteilen."),
+            "Ein kleiner Portionsbeutel ist praktisch.",
+            "Nur bei verträglichen Nüssen bzw. Erdnüssen. Aufbewahrungshinweise beachten.",COOK,HYGIENE,STOCK),
+        entry("muesli-milk",Category.COOK,"Müsli mit haltbarer Milch","Ohne Herd; schnelle Frühstücksschüssel.","Müsli Hafer Milch UHT kalt Frühstück Rezept",
+            immutable("Zutaten für 1 Portion: 60 g verzehrfertiges Müsli, 200 ml H-Milch aus einer kleinen ungeöffneten Packung, 20 g Trockenobst.","Müsli in eine saubere Schüssel geben, Milch darüber gießen.","Trockenobst dazugeben und direkt essen."),
+            "Kleine Milchpackungen vermeiden ungekühlte Reste.",
+            "Milch nach Öffnen kühlen oder sofort verbrauchen. Nur verzehrfertiges Müsli verwenden.",COOK,HYGIENE,STOCK),
+        entry("chickpea-corn",Category.COOK,"Kichererbsen-Mais-Salat","Zwei Konserven, kalt essbar.","Kichererbsen Mais Öl Essig kalt Rezept",
+            immutable("Zutaten für 1 Portion: 150 g verzehrfertige Kichererbsen, 100 g verzehrfertiger Mais, 1 EL Öl, 1 TL Essig.","Konserven öffnen und nach Verpackungsangabe abgießen.","Mit Öl und Essig vermengen; sofort essen."),
+            "Kleine Dosen passend zur Personenzahl wählen.",
+            "Keine rohen getrockneten Kichererbsen. Reste ohne sichere Kühlung nicht lagern.",COOK,HYGIENE,STOCK,LEGUMES),
+        entry("tuna-crispbread",Category.COOK,"Thunfisch-Knäckebrot","Schnell und kalt mit Fischkonserve.","Thunfisch Fisch Knäckebrot kalt Rezept",
+            immutable("Zutaten für 1 Portion: 1 kleine Dose verzehrfertiger Thunfisch, 4 Scheiben Knäckebrot, optional Pfeffer.","Dose mit sauberem Öffner öffnen; Thunfisch nach Bedarf abtropfen lassen.","Auf Knäckebrot verteilen und unmittelbar essen."),
+            "Eine Portionsdose spart Verpackungsreste.",
+            "Nur intakte Konserven; Fisch nach Öffnen sofort verzehren oder sicher kühlen.",COOK,HYGIENE,STOCK),
+        entry("fruit-muesli",Category.COOK,"Frucht-Müsli ohne Milch","Konservenobst und Trockenmüsli.","Obstkompott Müsli Früchte kalt Rezept",
+            immutable("Zutaten für 1 Portion: 60 g verzehrfertiges Müsli, 150 g Dosenobst mitsamt etwas Saft.","Obst in einer sauberen Schale klein schneiden, falls nötig.","Müsli mit etwas Fruchtsaft vermengen und Obst darübergeben; direkt essen."),
+            "Auch ungesüßtes Obst eignet sich.",
+            "Geöffnete Obstkonserven ohne Kühlung nicht aufheben.",COOK,HYGIENE,STOCK),
+        entry("tomato-pasta",Category.COOK,"Tomaten-Nudeln aus einem Topf","Wenige haltbare Zutaten.","Nudeln Tomaten Pasta One Pot Rezept",
+            immutable("Zutaten für 1 Portion: 100 g kleine Nudeln, 200 g stückige Tomaten aus der Dose, etwa 200 ml Trinkwasser, 1 TL Öl, optional Salz.","Tomaten, Wasser und Nudeln im Topf aufkochen.","Unter regelmäßigem Rühren bei kleiner Hitze nach Packungsangabe vollständig garen; nach Bedarf Trinkwasser hinzufügen."),
+            "Kleine Nudelformen sind praktisch für einen Kocher.",
+            "Nudeln frisch essen; keine gegarten Reste ohne sichere Kühlung. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO),
+        entry("rice-peas",Category.COOK,"Reis mit Erbsen","Reis und Gemüse aus der Konserve.","Reis Erbsen Ein Topf Rezept",
+            immutable("Zutaten für 1 Portion: 80 g Reis, Trinkwasser nach Packungsangabe, 100 g verzehrfertige Dosenerbsen, 1 TL Öl.","Reis mit Trinkwasser nach Packungsangabe vollständig garen.","Erbsen abgießen, mit dem Reis in den letzten Minuten erhitzen und würzen."),
+            "Kochbeutel sind nicht erforderlich; Deckel nutzen.",
+            "Gegarten Reis frisch essen; ohne sichere Kühlung nicht aufbewahren. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO),
+        entry("potato-mash",Category.COOK,"Kartoffelbrei mit Dosenmöhren","Kurze Garzeit mit Instantflocken.","Kartoffelflocken Püree Möhren Wasser Topf Rezept",
+            immutable("Zutaten für 1 Portion: 1 Portion Instant-Kartoffelbrei für Wasserzubereitung laut Packung, Wasser laut Packung, 100 g verzehrfertige Dosenmöhren.","Wasser erhitzen, Kartoffelflocken nach Packungsangabe einrühren.","Möhren abgießen, klein drücken und mit dem Brei gründlich erhitzen."),
+            "Bei Auswahl auf Zubereitung ausschließlich mit Wasser achten.",
+            "Nur mit Trinkwasser zubereiten; keine Reste ohne sichere Kühlung. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO),
+        entry("chickpea-tomato",Category.COOK,"Tomaten-Kichererbsen-Topf","Wärmender Eintopf aus Konserven.","Tomaten Kichererbsen Curry Eintopf Rezept",
+            immutable("Zutaten für 1 Portion: 150 g stückige Dosentomaten, 150 g verzehrfertige Kichererbsen, 50 ml Trinkwasser, optional Currygewürz.","Tomaten und Wasser in den Topf geben; zum Kochen bringen.","Kichererbsen abgießen, dazugeben und alles unter Rühren gründlich erhitzen."),
+            "Ein Deckel hilft beim Erwärmen.",
+            "Keine ungegarten Trockenhülsenfrüchte verwenden. Frisch verzehren. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO,LEGUMES),
+        entry("red-lentil-tomato",Category.COOK,"Rote Linsen mit Tomate","Sättigendes Ein-Topf-Gericht.","Rote Linsen Tomaten Dal Eintopf Rezept",
+            immutable("Zutaten für 1 Portion: 80 g rote Linsen, etwa 300 ml Trinkwasser, 100 g Dosentomaten, optional Gewürze.","Linsen nach Packungsangabe abspülen und in Wasser vollständig weich kochen.","Tomaten zugeben, alles erneut erhitzen und bei Bedarf etwas Wasser ergänzen."),
+            "Geschälte rote Linsen benötigen wenig Garzeit; Packung beachten.",
+            "Linsen vollständig garen; Reste ohne Kühlung nicht aufheben. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO,LEGUMES),
+        entry("instant-semolina",Category.COOK,"Grießbrei mit Trockenobst","Ein kleiner Topf für ein warmes Frühstück.","Grieß Hartweizengrieß Trockenfrüchte Brei Rezept",
+            immutable("Zutaten für 1 Portion: 50 g Grieß, 250 ml Trinkwasser, 20 g Trockenobst, optional Zucker.","Wasser aufkochen und Grieß unter Rühren einrieseln lassen.","Bei kleiner Hitze nach Packungsangabe vollständig garen; Trockenobst einrühren."),
+            "Einen Topf mit ausreichend Platz verwenden.",
+            "Grieß nicht roh essen. Brei sofort verzehren. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO),
+        entry("pasta-tuna",Category.COOK,"Nudeln mit Thunfisch und Tomate","Mit haltbaren Zutaten aus Dose und Tüte.","Nudeln Thunfisch Tomaten Fisch Rezept",
+            immutable("Zutaten für 1 Portion: 100 g Nudeln, Trinkwasser nach Packungsangabe, 1 kleine verzehrfertige Thunfischdose, 100 g Dosentomaten.","Nudeln mit Trinkwasser nach Packungsangabe garen und abgießen.","Tomaten und Thunfisch in den Topf geben und zusammen gründlich erhitzen."),
+            "Den Topf nach dem Garen direkt als Kochgefäß für die Soße nutzen.",
+            "Fischreste und gegarte Nudeln ohne Kühlung nicht aufheben. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO),
+        entry("pan-oat-flatbread",Category.COOK,"Hafer-Fladen aus der Pfanne","Einfache Abwechslung zum Pfannenbrot.","Haferflocken Mehl Fladen Pfanne Rezept",
+            immutable("Zutaten für 1 Portion: 50 g Haferflocken, 50 g Weizenmehl, etwa 80 ml Trinkwasser, 1 TL Öl, Prise Salz.","Alles bis auf das Öl zu einem formbaren Teig mischen, etwas quellen lassen und flache kleine Fladen formen.","Pfanne mit Öl bei mittlerer Hitze erhitzen und Fladen beidseitig bis zur vollständigen Durchgarung backen."),
+            "Dünne Fladen lassen sich leichter durchbacken.",
+            "Rohes Mehl und rohen Teig nicht essen. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO,FLOUR),
+        entry("pan-potato-beans",Category.COOK,"Kartoffel-Bohnen-Pfanne","Vorgegarte Lebensmittel, eine Pfanne.","Kartoffeln Bohnen Pfanne Konserven Rezept",
+            immutable("Zutaten für 1 Portion: 200 g verzehrfertige Dosenkartoffeln, 100 g verzehrfertige weiße Bohnen, 1 EL Öl.","Kartoffeln und Bohnen abgießen; Kartoffeln in kleine Stücke schneiden.","Öl in einer Pfanne erhitzen, Kartoffeln und Bohnen zusammen gründlich erhitzen und würzen."),
+            "Bohnen gegen anderes verzehrfertiges Dosengemüse tauschen.",
+            "Nur vorgegarte verzehrfertige Konserven, keine Trockenbohnen. Sofort essen. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO,LEGUMES),
+        entry("pan-fruit-toast",Category.COOK,"Süße Brotpfanne mit Obst","Haltbares Brot und Dosenobst.","Brot Obst Pfanne süß Rezept",
+            immutable("Zutaten für 1 Portion: 2 Scheiben haltbares verzehrfertiges Brot, 100 g Dosenobst, 1 TL Öl, optional Zimt.","Brot in Würfel schneiden und in etwas Öl in der Pfanne rösten.","Obst abgießen, dazugeben und warm werden lassen; sofort servieren."),
+            "Auch Brot aus einer geeigneten haltbaren Packung ist möglich.",
+            "Keine bereits verdorbenen oder verschimmelten Lebensmittel verwenden. Nur im Freien an erlaubter Stelle kochen.",COOK,HYGIENE,CO)
     );
 
     public static List<Entry> all(){return ENTRIES;}

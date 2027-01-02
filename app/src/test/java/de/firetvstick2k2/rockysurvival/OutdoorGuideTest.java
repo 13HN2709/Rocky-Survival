@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 
 public class OutdoorGuideTest {
     @Test public void allEntriesHaveUniqueStableIdsAndRequiredContent() {
-        assertEquals(19,OutdoorGuide.all().size());
+        assertEquals(34,OutdoorGuide.all().size());
         Set<String> ids=new HashSet<>();
         for(OutdoorGuide.Entry e:OutdoorGuide.all()){
             assertTrue(ids.add(e.id()));
@@ -48,9 +48,9 @@ public class OutdoorGuideTest {
         assertTrue(OutdoorGuide.search("PFANNENBROT Wasser",OutdoorGuide.Category.COOK,Set.of(),false).stream().anyMatch(e->e.id().equals("flatbread")));
         assertTrue(OutdoorGuide.search("nicht vorhandener suchbegriff 98374",null,Set.of(),false).isEmpty());
     }
-    @Test public void recipeCategoryHasFiveIndependentRecipes(){
+    @Test public void recipeCategoryHasTwentyIndependentRecipes(){
         var r=OutdoorGuide.search("",OutdoorGuide.Category.COOK,Set.of(),false);
-        assertEquals(5,r.size());
+        assertEquals(20,r.size());
         for(var e:r)assertTrue(e.steps().get(0).startsWith("Zutaten"));
         assertTrue(r.stream().anyMatch(e->e.id().equals("cold-beans")));
     }
