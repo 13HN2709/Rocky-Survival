@@ -1,9 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Internet is explicitly used only after Online mode plus per-photo confirmation.
-         No location, SMS, contacts, broad storage or camera permission. -->
+         No background location, SMS, contacts, broad storage or camera permission. -->
     <!-- Optional user-selected provider; no cleartext traffic. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional foreground GNSS only after GPS button + precise runtime grant. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <!-- Media3 default permissions are not needed for local, visible playback. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />

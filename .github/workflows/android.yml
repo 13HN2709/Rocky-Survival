@@ -52,7 +52,7 @@ jobs:
           assert files, "Missing test reports"
           roots = [ET.parse(f).getroot() for f in files]
           counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
-          assert counts["tests"] >= 78 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          assert counts["tests"] >= 103 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
           print("Verified unit test results:", counts)
           PY
       - name: Compile signed development APK if repository keys are configured
@@ -97,12 +97,9 @@ jobs:
           parsed = [re.fullmatch(r"uses-permission[^:]*:\s*name='([^']+)'.*", line) for line in lines]
           assert all(parsed), "Unrecognized permission line"
           actual = {m.group(1) for m in parsed}
-          assert "android.permission.ACCESS_NETWORK_STATE" not in report, "Unexpected network-state permission"
-          allowed = {"de.firetvstick2k2.rockysurvival.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", "android.permission.INTERNET"}
-          assert "android.permission.INTERNET" in actual, "Optional Online mode permission missing"
-          unexpected = actual - allowed
-          assert not unexpected, f"Unexpected APK permissions: {sorted(unexpected)}"
-          print("Optional-online permission allowlist verified:", sorted(actual))
+          allowed = {"de.firetvstick2k2.rockysurvival.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", "android.permission.INTERNET", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}
+          assert actual == allowed, f"Unexpected or missing APK permissions: {sorted(actual ^ allowed)}"
+          print("Foreground GPS / optional-online permission allowlist verified:", sorted(actual))
           PY
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee dist/SIGNER.txt
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/rocky-survival-badging.txt"
@@ -160,7 +157,19 @@ jobs:
           test "$(grep -c '^Signer #[0-9][0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/survival-preview-cert.txt")" = 1
           sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/survival-preview-cert.txt" > SIGNER-SHA256.txt
           grep -Fx 'c60dfdc891073bc345a1f71a7e7132b14e85d8073a276b97d25eb2f6f473a74a' SIGNER-SHA256.txt
-          "$tools/aapt" dump permissions Rocky-Survival.apk
+          "$tools/aapt" dump permissions Rocky-Survival.apk | tee "$RUNNER_TEMP/rocky-survival-permissions.txt"
+          python3 - "$RUNNER_TEMP/rocky-survival-permissions.txt" <<'PY'
+          import pathlib, re, sys
+          report = pathlib.Path(sys.argv[1]).read_text()
+          assert report.startswith("package: de.firetvstick2k2.rockysurvival"), "Unexpected permission report"
+          lines = [line for line in report.splitlines() if line.startswith("uses-permission")]
+          parsed = [re.fullmatch(r"uses-permission[^:]*:\s*name='([^']+)'.*", line) for line in lines]
+          assert all(parsed), "Unrecognized permission line"
+          actual = {m.group(1) for m in parsed}
+          allowed = {"de.firetvstick2k2.rockysurvival.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", "android.permission.INTERNET", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}
+          assert actual == allowed, f"Unexpected or missing APK permissions: {sorted(actual ^ allowed)}"
+          print("Foreground GPS / optional-online permission allowlist verified:", sorted(actual))
+          PY
           echo "Verified update-compatible signed Survival development APK; direct preview only."
       - name: Publish direct signed development prerelease
         env:
