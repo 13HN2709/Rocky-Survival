@@ -50,6 +50,7 @@ final class FootRoutePlanner {
     private Request pending;
     private boolean closed,paused=true,callRunning;
     private AlertDialog dialog;
+    private final RouteDialogFlow dialogFlow=new RouteDialogFlow();
 
     FootRoutePlanner(Activity host,MapView map,BoundingBox bounds,TextView status,Button button){
         this.host=host;this.map=map;this.status=status;this.button=button;
@@ -75,9 +76,16 @@ final class FootRoutePlanner {
     }
     private void show(AlertDialog.Builder b){
         if(closed||paused||dialog!=null||host.isFinishing())return;
-        dialog=b.create();
-        dialog.setOnDismissListener(d->dialog=null);
-        dialog.show();
+        AlertDialog shown=b.create();
+        dialog=shown;
+        dialogFlow.opened(shown);
+        shown.setOnDismissListener(d->{
+            if(dialog!=shown)return;
+            dialog=null;
+            Runnable next=dialogFlow.dismissed(shown);
+            if(next!=null&&!closed&&!paused&&!host.isFinishing()&&!host.isDestroyed())next.run();
+        });
+        shown.show();
     }
     private void message(String text){status.setText(text);status.setVisibility(android.view.View.VISIBLE);}
     private Paint paint(int color,Style style,float width){
@@ -106,8 +114,8 @@ final class FootRoutePlanner {
                 .setPositiveButton("Abbrechen",(d,w)->cancel("Fußroute · Berechnung verworfen")).setNegativeButton("Weiter warten",null));return;}
         show(new AlertDialog.Builder(host).setTitle("Offline-Fußroute · Test")
                 .setMessage("Halte einen Punkt auf der Karte länger gedrückt und wähle Start (grün) oder Ziel (rot). Maximal 25 km Luftlinie. BRouter und dessen lokale Routendaten werden einmalig separat eingerichtet. Noch keine Abbiegehinweise.")
-                .setPositiveButton("Berechnen",(d,w)->ui.post(this::confirm))
-                .setNeutralButton("BRouter einrichten",(d,w)->ui.post(this::setup))
+                .setPositiveButton("Berechnen",(d,w)->dialogFlow.choose(d,this::confirm))
+                .setNeutralButton("BRouter einrichten",(d,w)->dialogFlow.choose(d,this::setup))
                 .setNegativeButton("Punkte löschen",(d,w)->clear()));
     }
     private void setup(){
@@ -201,7 +209,9 @@ final class FootRoutePlanner {
     void resume(){paused=false;}
     void pause(){
         paused=true;
-        if(dialog!=null)dialog.dismiss();
+        dialogFlow.cancel();
+        AlertDialog previous=dialog;dialog=null;
+        if(previous!=null)previous.dismiss();
         if(pending!=null)cancel("Fußroute · Berechnung beim Verlassen verworfen");
     }
     void close(){
