@@ -28,7 +28,7 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 - [x] #9 Offline-Ratgeber und fünf Original-Rezeptbeispiele: 62 Unit-Tests, signiertes Testpaket, Modell- und Atlas-Gates erfolgreich.
 - [x] #10 Videokategorien vorbereitet: vorhandene Videos erscheinen unter „Ohne Kategorie“, eigene Kategorien und Zuordnung per „Verschieben“, Kategorie entfernen ohne Dateilöschung. #10 CI grün (70 Tests), Geräteprüfung offen.
 - [x] #11 vorbereitet: Offline-Kochbuch mit 20 Original-Rezeptbeispielen (15 neu), eigenen Rezepten (Titel, Zutaten, Zubereitung), frei benennbaren Kategorien, Verschieben von eingebauten/eigenen Rezepten und Löschen eigener Rezepte mit Bestätigung. 78 Tests und signierte APK #11 geprüft; Geräteprüfung offen.
-- [x] #12 vorbereitet: direkte signierte Test-APK als GitHub-Vorabversion (kein ZIP nötig), zusätzliche unabhängige Zertifikat-/Paket-/Digest-Prüfung. CI/Veröffentlichung noch offen.
+- [x] #12 vorbereitet: direkte signierte Test-APK als GitHub-Vorabversion (kein ZIP nötig), zusätzliche unabhängige Zertifikat-/Paket-/Digest-Prüfung. 78 Tests und signierte APK verifiziert. [Direkte APK #12](https://github.com/13HN2709/Rocky-Survival/releases/download/rocky-survival-test-build-12-1/Rocky-Survival.apk). Geräteprüfung offen.
 - [ ] Flugmodus, Kamera, Datenmigration, Schlüsselersatz/-löschung, Direktversand an/aus, Menü/Atlas, Packlisten und private Videokopien am Handy prüfen.
 - [ ] Weitere fachlich belegte Steckbriefe und unabhängige Deutschland-Modellqualifizierung. Kein Store-Release/Main-Push.
 

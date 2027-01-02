@@ -73,4 +73,5 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 ## Paket #12 – direkte APK statt ZIP
 - [x] #11 CI tatsächlich grün: 78 Tests und signiertes Entwicklungspaket. Geräteprüfung offen.
 - [x] Nutzerwunsch allgemeine Android-Direktdownloads: Survival veröffentlicht eine eindeutig gekennzeichnete signierte Development-Vorabversion mit direktem APK-Link und Prüfsummen; bestehende Tests, Build und ZIP als Rückfallebene bleiben, kein Debug-/Main-/Store-Release.
-- [ ] CI, Release-Tag/Assets und direkte Installation prüfen.
+- [x] #12 CI und Release-Tag/Assets verifiziert: 78 Tests und signierte APK, direkt ausgeliefert.
+- [ ] Direkte Installation und Kochbuch auf dem Gerät prüfen.
