@@ -14,6 +14,9 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import org.mapsforge.core.model.LatLong;
+import org.mapsforge.core.graphics.Paint;
+import org.mapsforge.core.graphics.Style;
+import org.mapsforge.map.layer.overlay.FixedPixelCircle;
 import org.mapsforge.core.util.Parameters;
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory;
 import org.mapsforge.map.android.view.MapView;
@@ -157,6 +160,7 @@ public final class OfflineMapViewerActivity extends Activity {
                     this::precisePermission,this::startNavigationGps,this::stopNavigationGps,
                     ()->gps!=null&&gps.active(),()->gps==null?null:gps.routeStartPoint());
             if(resumed)footRoute.resume();
+            try{showRequestedCamp(opened);}catch(RuntimeException ignored){routeStatus.setText("Zeltplatzmarkierung nicht verfügbar.");routeStatus.setVisibility(View.VISIBLE);}
         }catch(RuntimeException e){
             if(!added){
                 if(layer!=null)try{layer.onDestroy();}catch(RuntimeException ignored){}
@@ -164,6 +168,24 @@ public final class OfflineMapViewerActivity extends Activity {
             }
             closeMap();status.setText("Karte konnte nicht dargestellt werden. Bitte andere vollständige Datei zuordnen.");
         }
+    }
+    // Only catalogue entries with intentionally published coordinates can open a fresh map on a camp.
+    private void showRequestedCamp(OfflineMapFiles.Lease opened){
+        String id=getIntent().getStringExtra("campId");
+        if(id==null)return;
+        CampDirectory.Site site=CampDirectory.byId(id);
+        var bounds=opened.info.boundingBox;
+        if(!CampDirectory.visibleOn(site,region.id(),bounds.minLatitude,bounds.minLongitude,bounds.maxLatitude,bounds.maxLongitude)){
+            status.setText("Der Zeltplatzpunkt ist nicht in dieser Kartendatei enthalten.");return;
+        }
+        LatLong point=new LatLong(site.position().lat(),site.position().lon());
+        Paint fill=AndroidGraphicFactory.INSTANCE.createPaint();fill.setColor(0xff9a62d8);fill.setStyle(Style.FILL);
+        Paint stroke=AndroidGraphicFactory.INSTANCE.createPaint();stroke.setColor(0xffffffff);stroke.setStyle(Style.STROKE);stroke.setStrokeWidth(dp(2));
+        FixedPixelCircle camp=new FixedPixelCircle(point,dp(9),fill,stroke);camp.setScaleRadius(false);
+        mapView.getLayerManager().getLayers().add(camp);
+        mapView.setCenter(point);mapView.setZoomLevel((byte)16);
+        routeStatus.setText("Zeltplatz (violett): "+site.title()+" · Regeln und Zugang prüfen.");
+        routeStatus.setVisibility(View.VISIBLE);
     }
     private void centerRegion(){
         if(mapView==null)return;

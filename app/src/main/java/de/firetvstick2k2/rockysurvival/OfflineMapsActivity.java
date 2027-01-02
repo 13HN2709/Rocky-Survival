@@ -63,9 +63,10 @@ public final class OfflineMapsActivity extends Activity {
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(0,dp(12),0,dp(24));scroll.addView(content);
         content.addView(label("ROCKY SURVIVAL · OFFLINE",14,ORANGE,true));space(content,12);
         content.addView(label("Offline-Karten",28,SAND,true));space(content,6);
-        content.addView(label("Deutschland oder Bundesländer einzeln auswählen. Karte einmal im Browser herunterladen und die lokale .map-Datei zuordnen. Danach ohne Internet öffnen. GPS und Wegführung folgen.",17,MUTED,false));space(content,8);
+        content.addView(label("Deutschland oder Bundesländer einzeln auswählen. Karte einmal im Browser herunterladen und die lokale .map-Datei zuordnen. Danach ohne Internet öffnen. GPS und lokale Fußrouten sind verfügbar; für Routen braucht BRouter eigene Routendaten.",17,MUTED,false));space(content,8);
         content.addView(label("Ungefähre Downloadgrößen (Mapsforge-Server, Stand 02.01.2027). Datei auf dem Handy behalten; keine zweite Kopie in Survival.",14,ORANGE,false));space(content,10);
         status=label("",15,ORANGE,true);content.addView(status);
+        button(content,"Zelt- & Trekkingplätze",()->startActivity(new Intent(this,CampDirectoryActivity.class)));
         for(MapRegions.Region region:MapRegions.all()){
             Uri current=OfflineMapFiles.associated(this,region);
             button(content,region.title()+"\nca. "+region.sizeHint()+(current==null?"":" · zugeordnet"),()->choose(region));
@@ -140,7 +141,7 @@ public final class OfflineMapsActivity extends Activity {
     }
     private void sources(){
         new AlertDialog.Builder(this).setTitle("Kartenquellen & Lizenzen")
-            .setMessage("OpenStreetMap-Mitwirkende: ODbL, openstreetmap.org/copyright\n\nMapsforge 0.25.0, LGPL v3 mit Linking-Ausnahme, github.com/mapsforge/mapsforge/tree/0.25.0\nAndroidSVG 1.4, Apache 2.0, github.com/BigBadaboom/androidsvg/tree/Release_1.4\n\nLizenztexte sind in der APK enthalten. Karten können unvollständig oder veraltet sein und zeigen nicht zuverlässig aktuelle Sperrungen, Gefahren oder Betretungsrechte. Keine Navigation oder Standortabfrage in diesem Paket.")
+            .setMessage("OpenStreetMap-Mitwirkende: ODbL, openstreetmap.org/copyright\n\nMapsforge 0.25.0, LGPL v3 mit Linking-Ausnahme, github.com/mapsforge/mapsforge/tree/0.25.0\nAndroidSVG 1.4, Apache 2.0, github.com/BigBadaboom/androidsvg/tree/Release_1.4\n\nLizenztexte sind in der APK enthalten. Karten können unvollständig oder veraltet sein und zeigen nicht zuverlässig aktuelle Sperrungen, Gefahren oder Betretungsrechte. GPS wird nur auf Wunsch im Vordergrund aktiviert. Lokale Routenvorschläge sind keine Garantie für sichere oder erlaubte Wege.")
             .setPositiveButton("Schließen",null).show();
     }
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}
