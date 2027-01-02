@@ -81,7 +81,8 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [x] Gerätefeedback #12: Kochbuch mit 20 Rezepten, drei Kategorien und Eingabemaske sichtbar; eigenes Testrezept gespeichert und in Pfanne & Brot geöffnet, Löschbestätigung sichtbar. Neustart/Persistenz und tatsächliches Löschen/Umkategorisieren noch separat testen.
 - [x] Android-Kompass: eigener Menüpunkt, magnetischer Nordkurs mit großem Kreis, Grad/Himmelsrichtung, Sensorstatus, flache Ausrichtung, Orientierung auch nach Bildschirmrotation. Bevorzugt TYPE_ROTATION_VECTOR, alternativ TYPE_GEOMAGNETIC_ROTATION_VECTOR bzw. Beschleunigung/Magnetfeld. Keine Standort-/Netzanfrage, kein Game-Rotation-/Gyroskop-allein-„Norden“, keine Richtung bei unzuverlässiger/fehlender/alter Messung, keine Standortaufzeichnung. Apppause beendet Sensorlistener.
 - [x] Startseite nach Andrés Screenshot nur noch vorhandenes Campingbild und Willkommenstext ohne umrahmte Karte oder doppelte Schnellbuttons. Hamburger bleibt mit allen bisherigen Funktionen plus Kompass.
-- [ ] #13 CI und Gerätetest: ohne Netz, draußen fern von magnetischen Störquellen mit analogem Kompass vergleichen; N/O/S/W, Bildschirmausrichtung, Handy flach/nicht flach, niedrige Sensorqualität, keine Sensoren, Hintergrund/Neustart. Keine Navigation oder Genauigkeitsgarantie.
+- [x] #13 CI grün: 85 Tests, signierte direkte APK ausgeliefert.
+- [ ] #13 Gerätetest: ohne Netz, draußen fern von magnetischen Störquellen mit analogem Kompass vergleichen; N/O/S/W, Bildschirmausrichtung, Handy flach/nicht flach, niedrige Sensorqualität, keine Sensoren, Hintergrund/Neustart. Keine Navigation oder Genauigkeitsgarantie.
 
 ## Geplant – offline Wald-/Wanderkarte, Position und Wegführung
 - [x] Nutzerwunsch 02.01.: Karten für bekannte Wälder, Fuß-/Wanderwege, Fußgängernavigation ohne Internet; Auswahl nicht nur NRW, sondern Deutschland komplett und Bundesländer einzeln antippbar, Speicher nicht in APK einbetten.
