@@ -52,7 +52,8 @@ final class MapGpsOverlay {
     }
     boolean active(){return listener!=null;}
     private boolean permission(){return host.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
-    void start(){
+    void start(){start(true);}
+    void start(boolean centerOnFirstFix){
         if(active()||host.isFinishing()||host.isDestroyed()||!permission())return;
         manager=host.getSystemService(LocationManager.class);
         if(manager==null){stop("GPS aus · Kein Standortdienst verfügbar");return;}
@@ -60,7 +61,7 @@ final class MapGpsOverlay {
             if(!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)){
                 stop("GPS aus · Bitte Standort am Gerät einschalten und GPS erneut starten");return;
             }
-            started=SystemClock.elapsedRealtimeNanos();centered=false;fix=null;drawn=null;
+            started=SystemClock.elapsedRealtimeNanos();centered=!centerOnFirstFix;fix=null;drawn=null;
             LocationListener current=new LocationListener(){
                 @Override public void onLocationChanged(Location location){
                     if(listener!=this||!permission())return;
@@ -132,6 +133,11 @@ final class MapGpsOverlay {
         if(point!=null){mapView.getLayerManager().getLayers().remove(point,false);point=null;}
         if(accuracyCircle!=null){mapView.getLayerManager().getLayers().remove(accuracyCircle,false);accuracyCircle=null;}
         mapView.getLayerManager().redrawLayers();
+    }
+    FootRoute.Point routeStartPoint(){
+        if(!active()||!permission())return null;
+        return NavigationStartPolicy.point(fix,started,SystemClock.elapsedRealtimeNanos(),
+                new FootRoute.Bounds(bounds.minLatitude,bounds.minLongitude,bounds.maxLatitude,bounds.maxLongitude));
     }
     void center(){
         if(!active()||!permission())return;

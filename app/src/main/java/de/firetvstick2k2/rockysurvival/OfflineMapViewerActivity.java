@@ -41,7 +41,9 @@ public final class OfflineMapViewerActivity extends Activity {
     private MapGpsOverlay gps;
     private FootRoutePlanner footRoute;
     private TextView routeStatus;
-    private Button routeButton;
+    private Button routeButton,navStart,navTarget,navGo,navEnd,navSetup;
+    private LinearLayout gpsControls,navControls;
+    private boolean navOwnsGps,navPermissionRequest;
     private TextView gpsStatus;
     private Button gpsToggle,gpsCenter;
     private boolean resumed,permissionPending,startAfterPermission;
@@ -69,13 +71,27 @@ public final class OfflineMapViewerActivity extends Activity {
         LinearLayout controls=new LinearLayout(this);controls.setOrientation(LinearLayout.HORIZONTAL);
         Button back=button("Zurück",this::finish);controls.addView(back,new LinearLayout.LayoutParams(0,dp(48),1));
         Button center=button("Region zentrieren",()->{if(mapView!=null)centerRegion();});controls.addView(center,new LinearLayout.LayoutParams(0,dp(48),1));footer.addView(controls);
-        LinearLayout gpsControls=new LinearLayout(this);gpsControls.setOrientation(LinearLayout.HORIZONTAL);
+        gpsControls=new LinearLayout(this);gpsControls.setOrientation(LinearLayout.HORIZONTAL);
         gpsToggle=button("GPS einschalten",this::toggleGps);gpsToggle.setEnabled(false);
         gpsCenter=button("Mein Standort",()->{if(gps!=null)gps.center();});gpsCenter.setEnabled(false);
         gpsControls.addView(gpsToggle,new LinearLayout.LayoutParams(0,dp(48),1));
         gpsControls.addView(gpsCenter,new LinearLayout.LayoutParams(0,dp(48),1));footer.addView(gpsControls);
-        routeButton=button("Fußroute (Test)",()->{if(footRoute!=null)footRoute.open();});routeButton.setEnabled(false);
-        footer.addView(routeButton,new LinearLayout.LayoutParams(-1,dp(48)));root.addView(footer);
+        routeButton=button("Navigation",()->{if(footRoute!=null)footRoute.open();});routeButton.setEnabled(false);
+        footer.addView(routeButton,new LinearLayout.LayoutParams(-1,dp(48)));
+        navControls=new LinearLayout(this);navControls.setOrientation(LinearLayout.VERTICAL);navControls.setVisibility(View.GONE);
+        LinearLayout points=new LinearLayout(this);points.setOrientation(LinearLayout.HORIZONTAL);
+        navStart=button("Start: GPS",()->{if(footRoute!=null)footRoute.chooseStart();});
+        navTarget=button("Ziel markieren",()->{if(footRoute!=null)footRoute.chooseGoal();});
+        points.addView(navStart,new LinearLayout.LayoutParams(0,dp(48),1));
+        points.addView(navTarget,new LinearLayout.LayoutParams(0,dp(48),1));navControls.addView(points);
+        LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);
+        navGo=button("Los",()->{if(footRoute!=null)footRoute.go();});
+        navSetup=button("BRouter",()->{if(footRoute!=null)footRoute.setup();});
+        navEnd=button("Beenden",()->{if(footRoute!=null)footRoute.exit();});
+        actions.addView(navGo,new LinearLayout.LayoutParams(0,dp(48),1));
+        actions.addView(navSetup,new LinearLayout.LayoutParams(0,dp(48),1));
+        actions.addView(navEnd,new LinearLayout.LayoutParams(0,dp(48),1));navControls.addView(actions);
+        footer.addView(navControls);root.addView(footer);
         setContentView(root);root.requestApplyInsets();
         Uri uri=OfflineMapFiles.associated(this,region);
         if(uri==null){status.setText("Keine lokale Karte zugeordnet. Bitte zurückgehen und Datei wählen.");return;}
@@ -133,10 +149,13 @@ public final class OfflineMapViewerActivity extends Activity {
             centerRegion();
             mapContainer.addView(mapView,new LinearLayout.LayoutParams(-1,-1));
             String date=opened.info.mapDate>0?new SimpleDateFormat("dd.MM.yyyy",Locale.GERMANY).format(new Date(opened.info.mapDate)):"unbekannt";
-            status.setText("Lokale Karte · Datenstand "+date+" · Fußroute optional");
+            status.setText("Lokale Karte · Datenstand "+date+" · Fußnavigation");
             gps=new MapGpsOverlay(this,mapView,opened.info.boundingBox,gpsStatus,gpsToggle,gpsCenter);
             gpsToggle.setEnabled(true);
-            footRoute=new FootRoutePlanner(this,mapView,opened.info.boundingBox,routeStatus,routeButton);
+            footRoute=new FootRoutePlanner(this,mapView,opened.info.boundingBox,routeStatus,routeButton,
+                    gpsControls,navControls,navStart,navTarget,navGo,navSetup,
+                    this::precisePermission,this::startNavigationGps,this::stopNavigationGps,
+                    ()->gps!=null&&gps.active(),()->gps==null?null:gps.routeStartPoint());
             if(resumed)footRoute.resume();
         }catch(RuntimeException e){
             if(!added){
@@ -153,11 +172,30 @@ public final class OfflineMapViewerActivity extends Activity {
     private boolean precisePermission(){
         return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
     }
+    // Explicit navigation "Los" is the only new entry point that can enable GNSS.
+    private void startNavigationGps(){
+        if(!resumed||gps==null||gps.active()||permissionPending)return;
+        navOwnsGps=true;
+        if(!precisePermission()){
+            navPermissionRequest=true;
+            permissionPending=true;
+            gpsStatus.setText("GPS benötigt genaue Standortfreigabe. Danach Los erneut wählen.");
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},GPS_PERMISSION);
+            return;
+        }
+        gps.start(false);
+    }
+    private void stopNavigationGps(){
+        if(!navOwnsGps)return;
+        navOwnsGps=false;
+        if(gps!=null&&gps.active())gps.stop("GPS aus · Navigation beendet");
+        if(navPermissionRequest)startAfterPermission=false;
+    }
     private void toggleGps(){
         if(!resumed||gps==null||permissionPending)return;
         if(gps.active()){gps.stop("GPS aus · Standort bleibt lokal");return;}
         if(!precisePermission()){
-            permissionPending=true;
+            navPermissionRequest=false;permissionPending=true;
             gpsStatus.setText("GPS benötigt genaue Standortfreigabe. Keine Hintergrundabfrage.");
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},GPS_PERMISSION);
             return;
@@ -168,17 +206,19 @@ public final class OfflineMapViewerActivity extends Activity {
         super.onRequestPermissionsResult(code,permissions,results);
         if(code!=GPS_PERMISSION||!permissionPending)return;
         permissionPending=false;
+        boolean fromNav=navPermissionRequest;navPermissionRequest=false;
+        if(fromNav&&!navOwnsGps)return;
         if(gps==null||isFinishing()||isDestroyed())return;
         if(!precisePermission()){
             gpsStatus.setText("GPS aus · Genaue Standortfreigabe fehlt. Karte bleibt nutzbar.");
             return;
         }
-        if(resumed)gps.start();else startAfterPermission=true;
+        if(resumed)gps.start(!fromNav);else startAfterPermission=true;
     }
     @Override protected void onResume(){
         super.onResume();resumed=true;
         if(footRoute!=null)footRoute.resume();
-        if(startAfterPermission){startAfterPermission=false;if(gps!=null&&precisePermission())gps.start();}
+        if(startAfterPermission){startAfterPermission=false;if(gps!=null&&precisePermission())gps.start(!navOwnsGps);}
     }
     @Override protected void onPause(){
         resumed=false;startAfterPermission=false;

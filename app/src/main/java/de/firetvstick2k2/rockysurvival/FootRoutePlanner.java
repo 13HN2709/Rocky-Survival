@@ -11,6 +11,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import btools.routingapp.IBRouterService;
@@ -30,6 +32,8 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /** Opt-in, foreground local IPC to the separately installed BRouter app.
  *  No network fallback, no automatic GPS requests or route recalculation. */
@@ -40,7 +44,16 @@ final class FootRoutePlanner {
     private final MapView map;
     private final FootRoute.Bounds bounds;
     private final TextView status;
-    private final Button button;
+    private final Button button,startButton,targetButton,goButton,setupButton;
+    private final View gpsControls,navControls;
+    private final BooleanSupplier gpsPermission,gpsActive;
+    private final Runnable gpsStart,gpsStop;
+    private final Supplier<FootRoute.Point> gpsPoint;
+    private boolean navigation,gpsAsStart=true,waitingFix;
+    private long fixDeadline;
+    private enum Pick {NONE,START,TARGET}
+    private Pick pick=Pick.NONE;
+    private final Runnable fixCheck=new Runnable(){@Override public void run(){checkFix();}};
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Layer selector;
@@ -52,13 +65,25 @@ final class FootRoutePlanner {
     private AlertDialog dialog;
     private final RouteDialogFlow dialogFlow=new RouteDialogFlow();
 
-    FootRoutePlanner(Activity host,MapView map,BoundingBox bounds,TextView status,Button button){
+    FootRoutePlanner(Activity host,MapView map,BoundingBox bounds,TextView status,Button button,
+                     View gpsControls,View navControls,Button startButton,Button targetButton,Button goButton,Button setupButton,
+                     BooleanSupplier gpsPermission,Runnable gpsStart,Runnable gpsStop,BooleanSupplier gpsActive,
+                     Supplier<FootRoute.Point> gpsPoint){
         this.host=host;this.map=map;this.status=status;this.button=button;
+        this.gpsControls=gpsControls;this.navControls=navControls;this.startButton=startButton;this.targetButton=targetButton;
+        this.goButton=goButton;this.setupButton=setupButton;this.gpsPermission=gpsPermission;this.gpsStart=gpsStart;
+        this.gpsStop=gpsStop;this.gpsActive=gpsActive;this.gpsPoint=gpsPoint;
         this.bounds=new FootRoute.Bounds(bounds.minLatitude,bounds.minLongitude,bounds.maxLatitude,bounds.maxLongitude);
         selector=new Layer(){
             @Override public void draw(BoundingBox b,byte z,Canvas c,Point p,Rotation r){}
+            @Override public boolean onTap(LatLong point,Point layerXY,Point tapXY){
+                if(closed||paused||!navigation||busy()||dialog!=null||pick==Pick.NONE)return false;
+                FootRoute.Point pos=validPoint(point);
+                if(pos!=null)setPoint(pos,pick==Pick.START);
+                return true;
+            }
             @Override public boolean onLongPress(LatLong point,Point layerXY,Point tapXY){
-                if(closed||paused||pending!=null||dialog!=null)return false;
+                if(closed||paused||!navigation||busy()||dialog!=null)return false;
                 if(map.getModel().mapViewPosition.getZoomLevel()<15){
                     message("Bitte näher heranzoomen, bevor du einen Punkt auswählst.");return true;
                 }
@@ -99,26 +124,71 @@ final class FootRoutePlanner {
     }
     private void remove(Layer layer){if(layer!=null)map.getLayerManager().getLayers().remove(layer,false);}
     private void clearLine(){remove(line);line=null;}
+    private boolean busy(){return waitingFix||pending!=null||callRunning;}
+    private void controls(){
+        if(closed)return;
+        startButton.setText(gpsAsStart?"Start: GPS":start==null?"Start markieren":"Start gesetzt");
+        targetButton.setText(end==null?"Ziel markieren":"Ziel gesetzt");
+        startButton.setEnabled(!busy());targetButton.setEnabled(!busy());
+        setupButton.setEnabled(!busy());
+        goButton.setEnabled(!busy()&&pick==Pick.NONE&&NavigationStartPolicy.ready(gpsAsStart,start,end,bounds));
+    }
+    private FootRoute.Point validPoint(LatLong point){
+        if(map.getModel().mapViewPosition.getZoomLevel()<15){
+            message("Bitte näher heranzoomen, bevor du einen Punkt auswählst.");return null;
+        }
+        try{
+            FootRoute.Point pos=new FootRoute.Point(point.latitude,point.longitude);
+            if(bounds.contains(pos))return pos;
+        }catch(IllegalArgumentException ignored){}
+        message("Punkt außerhalb der Kartengrenze.");return null;
+    }
     private void setPoint(FootRoute.Point p,boolean isStart){
-        if(closed||paused||pending!=null)return;
-        clearLine();
-        if(isStart){start=p;remove(startMarker);startMarker=marker(p,0xff38ae62);}
+        if(closed||paused||!navigation||busy())return;
+        clearLine();pick=isStart&&end==null?Pick.TARGET:Pick.NONE;
+        if(isStart){gpsAsStart=false;start=p;remove(startMarker);startMarker=marker(p,0xff38ae62);}
         else{end=p;remove(endMarker);endMarker=marker(p,0xffef785d);}
-        map.getLayerManager().redrawLayers();
-        message(start==null?"Ziel gesetzt · Start fehlt":end==null?"Start gesetzt · Ziel fehlt":"Start (grün) und Ziel (rot) gesetzt · Fußroute öffnen");
+        map.getLayerManager().redrawLayers();controls();
+        message(end==null?"Ziel auf der Karte markieren":(!gpsAsStart&&start==null)?"Start markieren":
+                (gpsAsStart?"Start: Mein Standort · Ziel gesetzt · Los":
+                 NavigationStartPolicy.ready(false,start,end,bounds)?"Start und Ziel gesetzt · Los":"Start/Ziel ändern (20 m bis 25 km Luftlinie)."));
     }
     void open(){
-        if(closed||paused||dialog!=null)return;
-        if(pending!=null){show(new AlertDialog.Builder(host).setTitle("Berechnung läuft")
-                .setMessage("Anzeige abbrechen? BRouter kann seine bereits begonnene Berechnung noch beenden.")
-                .setPositiveButton("Abbrechen",(d,w)->cancel("Fußroute · Berechnung verworfen")).setNegativeButton("Weiter warten",null));return;}
-        show(new AlertDialog.Builder(host).setTitle("Offline-Fußroute · Test")
-                .setMessage("Halte einen Punkt auf der Karte länger gedrückt und wähle Start (grün) oder Ziel (rot). Maximal 25 km Luftlinie. BRouter und dessen lokale Routendaten werden einmalig separat eingerichtet. Noch keine Abbiegehinweise.")
-                .setPositiveButton("Berechnen",(d,w)->dialogFlow.choose(d,this::confirm))
-                .setNeutralButton("BRouter einrichten",(d,w)->dialogFlow.choose(d,this::setup))
-                .setNegativeButton("Punkte löschen",(d,w)->clear()));
+        if(closed||paused||dialog!=null||navigation)return;
+        navigation=true;gpsAsStart=true;pick=Pick.TARGET;
+        button.setVisibility(View.GONE);gpsControls.setVisibility(View.GONE);navControls.setVisibility(View.VISIBLE);
+        controls();message("Navigation · Start: Mein Standort · Ziel auf Karte antippen");
     }
-    private void setup(){
+    void chooseStart(){
+        if(closed||paused||!navigation||busy())return;
+        show(new AlertDialog.Builder(host).setTitle("Start wählen")
+                .setItems(new String[]{"Mein Standort (GPS)","Start auf Karte markieren"},(d,i)->{
+                    if(closed||paused||busy()||!navigation)return;
+                    gpsAsStart=i==0;start=null;remove(startMarker);startMarker=null;clearLine();
+                    pick=i==0?(end==null?Pick.TARGET:Pick.NONE):Pick.START;
+                    map.getLayerManager().redrawLayers();controls();
+                    message(i==0?(end==null?"Start: GPS · Ziel antippen":"Start: GPS · Los"):
+                            "Startpunkt auf der Karte antippen");
+                }));
+    }
+    void chooseGoal(){
+        if(closed||paused||!navigation||busy())return;
+        pick=Pick.TARGET;controls();message("Ziel auf der Karte antippen");
+    }
+    void go(){
+        if(closed||paused||!navigation||busy()||pick!=Pick.NONE||!NavigationStartPolicy.ready(gpsAsStart,start,end,bounds))return;
+        confirm();
+    }
+    void exit(){
+        if(!navigation)return;
+        stopWaiting();
+        if(pending!=null)release(pending);
+        clear();navigation=false;pick=Pick.NONE;
+        navControls.setVisibility(View.GONE);gpsControls.setVisibility(View.VISIBLE);button.setVisibility(View.VISIBLE);
+        gpsStop.run();
+    }
+    void setup(){
+        if(closed||paused||!navigation||busy())return;
         show(new AlertDialog.Builder(host).setTitle("Lokalen Routenplaner einrichten")
                 .setMessage("Installiere BRouter aus einer offiziellen Quelle, öffne ihn und lade die Routendaten für dein Wandergebiet. Die .map-Datei bleibt in Survival. Wenn schon installiert, öffnet sich BRouter ohne Koordinaten.")
                 .setPositiveButton("BRouter öffnen",(d,w)->{
@@ -130,12 +200,45 @@ final class FootRoutePlanner {
                 }).setNegativeButton("Zurück",null));
     }
     private void confirm(){
-        if(closed||paused||pending!=null)return;
-        if(callRunning){message("Vorherige Berechnung endet noch. Bitte kurz warten.");return;}
-        if(!FootRoute.canRoute(start,end,bounds)){message("Start und Ziel wählen (20 m bis 25 km Luftlinie).");return;}
-        show(new AlertDialog.Builder(host).setTitle("Fußroute lokal berechnen?")
-                .setMessage("Nur die zwei gewählten Kartenpunkte werden an die installierte BRouter-App übergeben. BRouter kann diese lokal zwischenspeichern. Kein Live-Standort und kein Online-Routing durch Survival. Für den Offline-Test WLAN und mobile Daten ausschalten. Wege können gesperrt oder ungeeignet sein.")
-                .setPositiveButton("Lokal berechnen",(d,w)->begin()).setNegativeButton("Abbrechen",null));
+        if(closed||paused||!navigation||busy()||!NavigationStartPolicy.ready(gpsAsStart,start,end,bounds))return;
+        show(new AlertDialog.Builder(host).setTitle("Fußroute starten?")
+                .setMessage((gpsAsStart?"Start ist dein aktueller genauer GPS-Standort, Ziel dein gewählter Kartenpunkt. ":"Start und Ziel sind deine zwei Kartenpunkte. GPS wird mit vorhandener Freigabe zur Orientierung aktiviert. ")+
+                        "Die beiden Start-/Zielpunkte werden einmalig an die installierte lokale BRouter-App übergeben. Diese kann sie lokal zwischenspeichern. Keine automatische neue Route, kein Online-Fallback. Wege können gesperrt oder ungeeignet sein.")
+                .setPositiveButton("Los",(d,w)->dialogFlow.choose(d,this::startRoute)).setNegativeButton("Abbrechen",null));
+    }
+    private void startRoute(){
+        if(closed||paused||!navigation||busy()||!NavigationStartPolicy.ready(gpsAsStart,start,end,bounds))return;
+        clearLine();map.getLayerManager().redrawLayers();
+        if(gpsAsStart){
+            start=null;remove(startMarker);startMarker=null;map.getLayerManager().redrawLayers();
+            if(!gpsPermission.getAsBoolean()){
+                message("GPS-Freigabe erteilen, anschließend einmal erneut Los wählen.");
+                gpsStart.run();return;
+            }
+            gpsStart.run();
+            waitingFix=true;fixDeadline=SystemClock.elapsedRealtime()+40_000L;controls();checkFix();
+        }else{
+            if(gpsPermission.getAsBoolean())gpsStart.run();
+            begin();
+        }
+    }
+    private void checkFix(){
+        if(!waitingFix||closed||paused||!navigation)return;
+        if(!gpsActive.getAsBoolean()||!gpsPermission.getAsBoolean()||SystemClock.elapsedRealtime()>=fixDeadline){
+            stopWaiting();message("Kein ausreichend genauer GPS-Fix · GPS prüfen oder Start auf Karte wählen.");return;
+        }
+        FootRoute.Point point=gpsPoint.get();
+        if(point==null){
+            message("GPS sucht aktuellen genauen Startpunkt …");
+            ui.postDelayed(fixCheck,500);return;
+        }
+        stopWaiting();
+        if(!FootRoute.canRoute(point,end,bounds)){message("GPS-Start/Ziel ändern (20 m bis 25 km Luftlinie).");return;}
+        start=point;remove(startMarker);startMarker=marker(point,0xff38ae62);
+        map.getLayerManager().redrawLayers();map.setCenter(new LatLong(point.lat(),point.lon()));begin();
+    }
+    private void stopWaiting(){
+        waitingFix=false;ui.removeCallbacks(fixCheck);controls();
     }
     private final class Request implements ServiceConnection {
         final FootRoute.Point from,to;
@@ -161,8 +264,8 @@ final class FootRoutePlanner {
                 }catch(Exception ignored){}
                 final FootRoute.Track result=track;
                 ui.post(()->{
-                    callRunning=false;
-                    if(pending!=this||closed||paused)return;
+                    callRunning=false;controls();
+                    if(pending!=this||closed||paused||!navigation)return;
                     release(this);
                     if(result==null){message("Keine gültige Fußroute · BRouter-Routendaten, Wege und Streckenlänge prüfen.");return;}
                     drawRoute(result);
@@ -174,9 +277,9 @@ final class FootRoutePlanner {
         @Override public void onNullBinding(ComponentName name){if(pending==this)cancel("BRouter-Dienst nicht verfügbar.");}
     }
     private void begin(){
-        if(closed||paused||pending!=null||callRunning||!FootRoute.canRoute(start,end,bounds))return;
+        if(closed||paused||!navigation||pending!=null||callRunning||!FootRoute.canRoute(start,end,bounds))return;
         clearLine();map.getLayerManager().redrawLayers();
-        Request request=new Request(start,end);pending=request;
+        Request request=new Request(start,end);pending=request;controls();
         message("BRouter berechnet Fußroute …");
         try{
             request.bound=host.bindService(new Intent().setComponent(SERVICE),request,Context.BIND_AUTO_CREATE);
@@ -188,6 +291,7 @@ final class FootRoutePlanner {
         if(pending==request)pending=null;
         ui.removeCallbacks(request.timeout);
         if(request.bound){request.bound=false;try{host.unbindService(request);}catch(RuntimeException ignored){}}
+        controls();
     }
     private void cancel(String reason){if(pending!=null)release(pending);message(reason);}
     private void drawRoute(FootRoute.Track track){
@@ -206,9 +310,10 @@ final class FootRoutePlanner {
         clearLine();remove(startMarker);remove(endMarker);startMarker=null;endMarker=null;start=null;end=null;
         map.getLayerManager().redrawLayers();status.setVisibility(android.view.View.GONE);
     }
-    void resume(){paused=false;}
+    void resume(){paused=false;controls();}
     void pause(){
         paused=true;
+        if(waitingFix){stopWaiting();message("GPS-Start beim Verlassen verworfen · Los erneut wählen");}
         dialogFlow.cancel();
         AlertDialog previous=dialog;dialog=null;
         if(previous!=null)previous.dismiss();
