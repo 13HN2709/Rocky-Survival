@@ -33,6 +33,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     androidResources { noCompress += "onnx" }
+    packaging { resources.merges += setOf("META-INF/LICENSE", "META-INF/LICENSE.txt", "META-INF/NOTICE", "META-INF/NOTICE.txt", "META-INF/DEPENDENCIES") }
 }
 dependencies {
     implementation("androidx.core:core:1.13.1")
@@ -40,6 +41,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.9.1")
     implementation("androidx.media3:media3-ui:1.9.1")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    // Published fixed Maven Central release, no network tile/routing provider.
+    implementation("org.mapsforge:mapsforge-map-android:0.25.0")
+    implementation("org.mapsforge:mapsforge-themes:0.25.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
 }

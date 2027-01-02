@@ -1,0 +1,18 @@
+Mapsforge 0.25.0 (unmodified published library modules and built-in render theme)
+Project: https://github.com/mapsforge/mapsforge/tree/0.25.0
+Source revision: 4f81014aa238797c5c0999234da1b462bcf75b7c
+Copyright notices and corresponding source in the upstream release.
+LGPL v3, with upstream waiver of sections LGPL v3 4(d) and 4(e).
+Upstream exception (README.md, version 0.25.0):
+Mapsforge library is under LGPL v3 license, with an important simplification: the constraints mentioned in sections LGPL v3 §4(d) and §4(e) are waived.
+https://github.com/mapsforge/mapsforge/blob/0.25.0/README.md#license
+Full GPL and LGPL license texts included as separate files.
+
+AndroidSVG 1.4
+Copyright Paul LeBeau / Cave Rock Software Ltd.
+Apache License 2.0. Source: https://github.com/BigBadaboom/androidsvg/tree/Release_1.4
+Full license text included as ANDROIDSVG-APACHE-2.0.txt.
+
+Map data is not bundled. Locally chosen official Mapsforge maps contain OpenStreetMap data © OpenStreetMap contributors,
+Open Database License (ODbL): https://www.openstreetmap.org/copyright
+Mapsforge download source: https://download.mapsforge.org/

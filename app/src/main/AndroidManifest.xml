@@ -16,6 +16,8 @@
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".CompassActivity" android:exported="false"/>
+        <activity android:name=".OfflineMapsActivity" android:exported="false"/>
+        <activity android:name=".OfflineMapViewerActivity" android:exported="false"/>
         <activity android:name=".OutdoorVideoActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" />
         <provider android:name="androidx.core.content.FileProvider"
