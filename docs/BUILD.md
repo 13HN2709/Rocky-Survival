@@ -69,3 +69,10 @@ Run 52865433942 / Commit b2ad2c8e902a55875d0b62e8daa602f72b440809: SDK erfolgrei
 ## #9 Prüfpfad
 - [x] 8 neue Unit-Tests in OutdoorGuideTest, Gate mindestens 62; statische Java-Sammlungs-/Filter-/Navigationsprüfung. Ratgebertexte im Code vollständig offline, keine zusätzliche Modell- oder Bilddatei. Bisherige APK-Asset-, Signatur-, Teacher- und Manifest-Gates unverändert.
 - [ ] Android-CI und Artefakt nach automatischer Auslösung prüfen. Kein manuell ausgelöster Build. Gerätetest über Menü, Detail, Suche, Merklistenpersistenz, Rotation und Flugmodus; Rezepte nicht durch automatisierte Tests praktisch validiert.
+
+
+## #11 verifiziert und #12 Direkt-APK (02.01.2027)
+- [x] #11 Run 53268643429, Job 164963847425, Commit 767d5ede84c982810c327951e08a6e1997eb9bbf. 78 Tests ohne Fehler, Auslassungen oder Überspringen, APK-Prüfung und Signatur/16K-Zipalign erfolgreich. Artefakt [ZIP](https://github.com/13HN2709/Rocky-Survival/actions/runs/53268643429/artifacts/18453697192), 381572340 Byte, SHA256 526cd2f9224e3a50dfdaf5d9fcf21f11a87d939442045fbc898ac48f868c8c60. Gerätetest weiterhin offen.
+- [x] Auf Nutzerwunsch künftig direkt installierbare APK statt ZIP. Bestehende automatische Development-Prüfung bleibt erhalten, Mindestanzahl Tests auf 78 angehoben. Separater Veröffentlichungsjob nur nach erfolgreichem Build, ausschließlich Repo-ID 1518759449 / 13HN2709 / development / push. Kein Checkout oder Signierschlüssel im Veröffentlichungsjob; Rechte contents:write ausschließlich dort. Prüft exakte APK-Datei, SHA256, Nicht-Debug, App-ID, Versionscode/-name, minSdk28, Zipalign, einziges bestimmtes Zertifikat c60dfdc891073bc345a1f71a7e7132b14e85d8073a276b97d25eb2f6f473a74a erneut. Kein Veröffentlichungspfad für Debug-APK.
+- [x] Eindeutige Vorabversion pro Run/Versuch mit APK, SHA256SUMS.txt, SIGNER-SHA256.txt, --latest=false, Tag zum exakten Commit und API-Assetgröße/-Digest geprüft. Keine Main-/Store-Veröffentlichung; ZIP als CI-Rückfalloption weiterhin 7 Tage.
+- [ ] Automatisch ausgelöste #12 CI und tatsächliche Vorabversion prüfen. Download-Link erst nach grüner Prüfung liefern. Kein manuell ausgelöster Workflow.

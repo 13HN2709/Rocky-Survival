@@ -117,3 +117,9 @@
 - [x] Acht neue reine Modell-/Katalogtests plus aktualisierte OutdoorGuide-Tests vorbereitet (nicht manuell ausgeführt).
 - [ ] Automatischer CI-Build und signiertes Testpaket prüfen. Main unverändert.
 - [ ] Geräteprüfung: Update über bestehende Installation, Flugmodus, alle 20 Rezepte und Quellenanzeige, eigene Rezepte mit Umlauten/mehreren Zeilen anlegen, bearbeiten, Rotation und Neustart, Kategorien umbenennen und entfernen (alle zu Ohne Kategorie), Verschieben beider Rezeptarten, eigene Löschung bestätigen, Merkliste und importierte Videos erhalten. Abbruch ohne Änderung. Ohne sicher gespeichertes Export-Backup nicht deinstallieren/App-Daten löschen.
+
+
+## Paket #12 – direkter APK-Download (02.01.2027)
+- [x] Nutzerwunsch: Android-Apps möglichst als direkte APK statt ZIP bereitstellen. #11 tatsächlich grün (Run 53268643429, 78 Tests, Signatur verifiziert); APK-Gerätetest noch offen. #11 ZIP nicht als primären Download ausgeliefert, warten auf direkte APK.
+- [x] Nur Development-Workflow und Dokumentation angepasst. Separater streng begrenzter Veröffentlichungsjob nach erfolgreichem Build prüft vorhandenes signiertes APK erneut unabhängig und veröffentlicht als Test-Vorabversion (nicht latest), eindeutig pro Run und Versuch. ZIP-Artefakt bleibt interner Rückfallpfad. App-Code, Signierkonfiguration, Berechtigungen und Main unverändert.
+- [ ] #12 automatisch ausgelösten Run, Tag, Assets, Digest und Signatur prüfen; direkte Rocky-Survival.apk ausliefern, niemals Debug-APK. Über bestehende Installation installieren; eigene Videos/Kochbuch bleiben unter normalen Update-Bedingungen erhalten. Nicht deinstallieren/App-Daten löschen.

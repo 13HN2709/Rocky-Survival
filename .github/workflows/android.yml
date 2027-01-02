@@ -52,7 +52,7 @@ jobs:
           assert files, "Missing test reports"
           roots = [ET.parse(f).getroot() for f in files]
           counts = {k: sum(int(r.attrib.get(k, 0)) for r in roots) for k in ("tests", "failures", "errors", "skipped")}
-          assert counts["tests"] >= 62 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
+          assert counts["tests"] >= 78 and counts["failures"] == counts["errors"] == counts["skipped"] == 0, counts
           print("Verified unit test results:", counts)
           PY
       - name: Compile signed development APK if repository keys are configured
@@ -117,7 +117,76 @@ jobs:
           (cd dist && sha256sum *.apk > SHA256SUMS.txt && sha256sum --check SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: Rocky-Survival-build-${{ github.run_number }}
+          name: Rocky-Survival-build-${{ github.run_number }}-${{ github.run_attempt }}
           path: dist/
           retention-days: 7
           if-no-files-found: error
+
+  direct-test-preview:
+    needs: development
+    if: github.event_name == 'push' && github.ref == 'refs/heads/development' && github.repository_id == '1518759449' && github.repository_owner == '13HN2709'
+    # Separate publish job: no checkout, no signing secrets, no build. Never publish a debug APK.
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - name: Install independent verification tools
+        run: sdkmanager "build-tools;36.1.0"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rocky-Survival-build-${{ github.run_number }}-${{ github.run_attempt }}
+      - name: Verify the signed Survival APK before direct publication
+        run: |
+          set -euo pipefail
+          test -f Rocky-Survival.apk
+          test ! -e Rocky-Survival-debug.apk
+          grep -Fx 'Release signed using configured repository keystore; development candidate' SIGNING-STATUS.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 1
+          grep -Ex '[0-9a-f]{64}  Rocky-Survival.apk' SHA256SUMS.txt
+          sha256sum --strict --check SHA256SUMS.txt
+          tools="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.1.0"
+          "$tools/apksigner" verify --print-certs Rocky-Survival.apk > "$RUNNER_TEMP/survival-preview-cert.txt"
+          "$tools/zipalign" -c -P 16 4 Rocky-Survival.apk
+          "$tools/aapt" dump badging Rocky-Survival.apk > "$RUNNER_TEMP/survival-preview-badging.txt"
+          grep -F "package: name='de.firetvstick2k2.rockysurvival' versionCode='$GITHUB_RUN_NUMBER' versionName='0.1.$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/survival-preview-badging.txt"
+          grep -F "sdkVersion:'28'" "$RUNNER_TEMP/survival-preview-badging.txt"
+          ! grep -Fq 'application-debuggable' "$RUNNER_TEMP/survival-preview-badging.txt"
+          test "$(grep -c '^Signer #[0-9][0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/survival-preview-cert.txt")" = 1
+          sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/survival-preview-cert.txt" > SIGNER-SHA256.txt
+          grep -Fx 'c60dfdc891073bc345a1f71a7e7132b14e85d8073a276b97d25eb2f6f473a74a' SIGNER-SHA256.txt
+          "$tools/aapt" dump permissions Rocky-Survival.apk
+          echo "Verified update-compatible signed Survival development APK; direct preview only."
+      - name: Publish direct signed development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1518759449"
+          test "$GITHUB_REPOSITORY_OWNER" = "13HN2709"
+          test "$GITHUB_REF" = refs/heads/development
+          tag="rocky-survival-test-build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" Rocky-Survival.apk SHA256SUMS.txt SIGNER-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "Rocky Survival TEST – Build $GITHUB_RUN_NUMBER" --notes "Signierte Android-Entwicklungsversion (Android 9+). Direkt installierbare APK; für Updates über die bestehende Installation verwenden, nicht deinstallieren. Noch kein stabiler Store-Release; Geräteprüfung offen. Modell-/Datenquellen und Sicherheitsgrenzen: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/SAFETY_AND_SOURCES.md"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/survival-release.json"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > "$RUNNER_TEMP/survival-tag.json"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((p/"survival-release.json").read_text())
+          t=json.loads((p/"survival-tag.json").read_text())
+          assert r["prerelease"] and not r["draft"]
+          assert t["object"]["sha"] == os.environ["GITHUB_SHA"]
+          names={"Rocky-Survival.apk","SHA256SUMS.txt","SIGNER-SHA256.txt"}
+          assert {a["name"] for a in r["assets"]} == names
+          for a in r["assets"]:
+              f=pathlib.Path(a["name"])
+              with f.open("rb") as stream:
+                  h=hashlib.file_digest(stream,"sha256").hexdigest()
+              assert a["size"]==f.stat().st_size and a["digest"]=="sha256:"+h
+              print("Verified direct Survival test prerelease asset:",a["name"],a["digest"])
+          PY

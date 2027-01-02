@@ -68,3 +68,9 @@ Nutzeridee 31.12.2026: ein AIO-Outdoor-Handbuch für Tag X, unabhängig von Netz
 - [x] Nutzerwunsch umgesetzt: 15 weitere eigene Rezeptbeispiele (insgesamt 20), separater Einstieg Kochbuch und Outdoor-Küche, eigene Rezepte manuell anlegen/bearbeiten/löschen, anfangs drei frei änderbare Kategorien (Ohne Kocher, Ein Topf, Pfanne & Brot), Kategorieverwaltung und Verschieben auch mitgelieferter Rezepte. Kategorie löschen verschiebt Inhalte nach Ohne Kategorie. Keine Netz-/Berechtigungsänderung; kein Linkimport.
 - [x] Eigenes atomar gespeichertes Kochbuch, getrennt von Video-/Pack-/Pflanzendaten und Ratgeber-Merkliste. Bestehende fünf Rezept-IDs unverändert. Beschädigter Index wird nicht überschrieben; Bearbeiten gesperrt.
 - [ ] CI und Geräteprüfung: Flugmodus, Rezept hinzufügen, mehrzeilige Eingabe, Bearbeiten/Rotation, Neustart, Kategorie anlegen/umbenennen/entfernen, eingebautes/eigenes Rezept verschieben, Löschbestätigung, bisherige Merkliste und Videos erhalten. Suchfilter nach Ausrüstung/Zeit/Zutaten später; keine Versorgungsgarantie.
+
+
+## Paket #12 – direkte APK statt ZIP
+- [x] #11 CI tatsächlich grün: 78 Tests und signiertes Entwicklungspaket. Geräteprüfung offen.
+- [x] Nutzerwunsch allgemeine Android-Direktdownloads: Survival veröffentlicht eine eindeutig gekennzeichnete signierte Development-Vorabversion mit direktem APK-Link und Prüfsummen; bestehende Tests, Build und ZIP als Rückfallebene bleiben, kein Debug-/Main-/Store-Release.
+- [ ] CI, Release-Tag/Assets und direkte Installation prüfen.

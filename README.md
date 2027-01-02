@@ -27,7 +27,8 @@ Waldgrün, Oliv, Sand und Orange. Eine einladende Camping-Startseite und ein Ham
 - [x] #8 Alltags-Suche, lokale Gruppen-Steckbriefe, Kartoffel, Hintergrundarbeit und Abbruch: 54 Unit-Tests und signierte APK tatsächlich grün, Geräteprüfung offen. Zehn quellenbelegte Startprofile, Nutzer kann deutsche Online-Auszüge lokal speichern; keine KI-Essbarkeitsentscheidung.
 - [x] #9 Offline-Ratgeber und fünf Original-Rezeptbeispiele: 62 Unit-Tests, signiertes Testpaket, Modell- und Atlas-Gates erfolgreich.
 - [x] #10 Videokategorien vorbereitet: vorhandene Videos erscheinen unter „Ohne Kategorie“, eigene Kategorien und Zuordnung per „Verschieben“, Kategorie entfernen ohne Dateilöschung. #10 CI grün (70 Tests), Geräteprüfung offen.
-- [x] #11 vorbereitet: Offline-Kochbuch mit 20 Original-Rezeptbeispielen (15 neu), eigenen Rezepten (Titel, Zutaten, Zubereitung), frei benennbaren Kategorien, Verschieben von eingebauten/eigenen Rezepten und Löschen eigener Rezepte mit Bestätigung. CI und Geräteprüfung offen.
+- [x] #11 vorbereitet: Offline-Kochbuch mit 20 Original-Rezeptbeispielen (15 neu), eigenen Rezepten (Titel, Zutaten, Zubereitung), frei benennbaren Kategorien, Verschieben von eingebauten/eigenen Rezepten und Löschen eigener Rezepte mit Bestätigung. 78 Tests und signierte APK #11 geprüft; Geräteprüfung offen.
+- [x] #12 vorbereitet: direkte signierte Test-APK als GitHub-Vorabversion (kein ZIP nötig), zusätzliche unabhängige Zertifikat-/Paket-/Digest-Prüfung. CI/Veröffentlichung noch offen.
 - [ ] Flugmodus, Kamera, Datenmigration, Schlüsselersatz/-löschung, Direktversand an/aus, Menü/Atlas, Packlisten und private Videokopien am Handy prüfen.
 - [ ] Weitere fachlich belegte Steckbriefe und unabhängige Deutschland-Modellqualifizierung. Kein Store-Release/Main-Push.
 
